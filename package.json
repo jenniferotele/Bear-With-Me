@@ -1,0 +1,9 @@
+{
+  "name": "bear-with-me",
+  "private": true,
+  "scripts": {
+    "build": "python3 build-preview.py",
+    "check": "node --check app.js && node --check api.js && node --check media.js && node --check legal.js && node --check sw.js && node build-seed.js && python3 build-preview.py",
+    "launch-check": "node launch-check.js"
+  }
+}

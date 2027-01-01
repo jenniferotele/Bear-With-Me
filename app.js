@@ -46,7 +46,7 @@
     el.append('Bear With Me');
     return el;
   }
-  const banner = () => api.demo && h('div', { class: 'demo' }, 'Demo preview. People are made up and nothing is saved or sent.');
+  const banner = () => api.demo && h('div', { class: 'demo' }, 'Demo preview. People are made up; changes stay in this browser and nothing is sent.');
   const footer = () => h('footer', { class: 'mute' },
     h('p', {}, 'A student-created matchmaking app. A Baylor email is required to join. Not an official Baylor University app.'),
     h('p', { class: 'links' }, ['terms', 'privacy', 'safety', 'guidelines'].map(k =>
@@ -841,6 +841,7 @@
         item('Quiz and deal breakers', 'Review or change your answers', () => { tab = 'quiz'; render(); })),
       list('Privacy and safety',
         item('Privacy', p.paused ? 'Profile paused' : 'Profile visible to eligible matches', privacyPage),
+        item('Email notifications', 'Choose which updates you receive', notificationPage),
         item('Set aside and blocked', 'Restore or unblock people', guard(hiddenPage)),
         item('Safety tips', 'Before you meet', () => policyPage('safety'))),
       state.status.admin && list('Owner', item('Dashboard', 'Sign-ups, activity, reports and storage', guard(dashboardPage))),
@@ -883,6 +884,34 @@
       toggle('paused', 'Pause my profile', 'Hides you from new matches. Existing mutual matches stay.'),
       toggle('show_major', 'Show my major', 'Off by default, because it can make you easier to identify.')),
       h('p', { class: 'mute' }, 'Your last name and email are never shown to other users. Contact info appears only when you are both interested.'));
+  }
+  async function notificationPage() {
+    const prefs = await api.notificationSettings();
+    const toggle = (key, title, detail) => h('label', { class: 'item toggle' },
+      h('span', {}, h('strong', {}, title), h('span', { class: 'mute block' }, detail)),
+      h('input', { type: 'checkbox', role: 'switch', checked: !!prefs[key], onchange: async e => {
+        prefs[key] = e.target.checked;
+        e.target.disabled = true;
+        try {
+          await api.saveNotificationSettings(prefs);
+          toast('Email preference saved');
+        } catch (err) {
+          prefs[key] = !e.target.checked;
+          e.target.checked = prefs[key];
+          toast(err.message);
+        }
+        e.target.disabled = false;
+      } }));
+    page_('Email notifications', h('div', { class: 'stack' },
+      h('p', { class: 'mute' }, `Messages are sent to ${state.email || 'your sign-in email'}. You can change these preferences at any time.`),
+      h('div', { class: 'list' },
+        toggle('mutual_matches', 'Mutual matches', 'Email each person when both of you choose to connect.'),
+        toggle('profile_review', 'Profile review updates', 'Notify me when photos or media are approved or need changes.'),
+        toggle('report_updates', 'Report updates', 'Notify me about moderator decisions on reports I submitted.'),
+        toggle('weekly_summary', 'Weekly community summary', 'Send a short non-urgent summary once per week.')),
+      api.demo
+        ? h('p', { class: 'notice' }, 'Preview only: no email will be sent.')
+        : h('p', { class: 'mute' }, 'Email delivery also depends on the SMTP provider and notification worker described in the launch guide.')));
   }
   async function hiddenPage() {
     const data = await api.hidden();
@@ -937,15 +966,63 @@
     const max = Math.max(1, ...daily.map(d => d[key]));
     const total = daily.reduce((n, d) => n + d[key], 0);
     const readout = h('p', { class: 'mute', role: 'status' });
+    const detail = h('div', { class: 'chart-detail', hidden: true });
+    const chart = h('div', { class: 'panel chart' });
+    const tooltip = h('div', { class: 'chart-tooltip', role: 'tooltip', hidden: true });
     const latest = daily[daily.length - 1];
-    const say = d => { readout.textContent = `${shortDay(d.day)}: ${d[key]}`; };
+    let selected = latest;
+    const say = d => {
+      selected = d;
+      readout.textContent = `${shortDay(d.day)}: ${d[key].toLocaleString()} ${title.toLowerCase()}`;
+      detail.hidden = false;
+      const index = daily.indexOf(d);
+      const previous = index > 0 ? daily[index - 1][key] : null;
+      const change = previous == null ? null : d[key] - previous;
+      detail.replaceChildren(
+        h('strong', {}, shortDay(d.day)),
+        h('span', {}, `${d[key].toLocaleString()} ${title.toLowerCase()}`),
+        h('span', { class: 'mute' }, change == null ? 'First day in this view' : `${change >= 0 ? '+' : ''}${change.toLocaleString()} from the previous day`),
+        h('span', { class: 'mute' }, `${total ? Math.round(100 * d[key] / total) : 0}% of the period total`)
+      );
+    };
+    const showTooltip = (d, el) => {
+      tooltip.replaceChildren(
+        h('strong', {}, shortDay(d.day)),
+        h('span', {}, `${d[key].toLocaleString()} ${title.toLowerCase()}`)
+      );
+      const rect = el.getBoundingClientRect();
+      tooltip.style.left = `${Math.max(6, Math.min(chart.clientWidth - 150, rect.left - chart.getBoundingClientRect().left - 64))}px`;
+      tooltip.hidden = false;
+    };
     say(latest);
-    return h('div', { class: 'panel chart' }, h('h3', {}, title), readout,
-      h('div', { class: 'plot' }, h('span', { class: 'peak mute' }, String(max)),
-        h('div', { class: 'bars', role: 'img', 'aria-label': `${title}: ${total} over ${daily.length} days, highest ${max}. Full numbers are in the table below.`, onpointerleave: () => say(latest) },
-          daily.map(d => { const i = h('i'); i.style.height = `${100 * d[key] / max}%`;
-            return h('span', { onpointerenter: () => say(d), onclick: () => say(d) }, i); }))),
-      h('div', { class: 'axis mute' }, h('span', {}, shortDay(daily[0].day)), h('span', {}, shortDay(latest.day))));
+    const bars = h('div', { class: 'bars', role: 'img',
+      'aria-label': `${title}: ${total} over ${daily.length} days, highest ${max}. Click a bar for a detailed view.`,
+      onpointerleave: () => { tooltip.hidden = true; } },
+      daily.map(d => {
+        const i = h('i'); i.style.height = `${Math.max(d[key] ? 4 : 1, 100 * d[key] / max)}%`;
+        const bar = h('span', {
+          'aria-label': `${shortDay(d.day)}: ${d[key]} ${title.toLowerCase()}`,
+          tabindex: '0',
+          onpointerenter: () => showTooltip(d, bar),
+          onpointerleave: () => { tooltip.hidden = true; },
+          onfocus: () => showTooltip(d, bar),
+          onblur: () => { tooltip.hidden = true; },
+          onclick: () => { say(d); chart.classList.add('chart-expanded'); bar.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+          onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); say(d); chart.classList.add('chart-expanded'); } }
+        }, i);
+        return bar;
+      }));
+    const expand = h('button', { type: 'button', class: 'chart-expand ghost small',
+      onclick: () => chart.classList.toggle('chart-expanded') }, 'Zoom chart');
+    chart.replaceChildren(
+      h('div', { class: 'chart-heading' }, h('h3', {}, title), expand),
+      readout,
+      h('div', { class: 'plot' }, h('span', { class: 'peak mute' }, String(max)), tooltip, bars),
+      detail,
+      h('div', { class: 'axis mute' }, h('span', {}, shortDay(daily[0].day)), h('span', {}, shortDay(latest.day)))
+    );
+    say(selected);
+    return chart;
   }
 
   function meter(label, used, limit) {
@@ -964,28 +1041,105 @@
   }
 
   async function dashboardPage() {
-    const s = await api.stats();
-    const row = (label, value) => h('div', { class: 'calc-row' }, h('span', {}, label), h('strong', {}, String(value)));
+    let s = await api.stats(30);
+    let period = 30;
+    const row = (label, value, detail) => h('div', { class: 'metric-row' },
+      h('span', { class: 'metric-name' }, label),
+      h('span', { class: 'metric-value' }, String(value)),
+      detail && h('span', { class: 'metric-detail' }, detail));
     const head = ['Day', 'New', 'Deleted', 'Active', 'Matches', 'Reports'];
-    shell(true, false, h('div', { class: 'stack' },
-      h('button', { type: 'button', class: 'link back', onclick: () => settingsTab() }, 'Back to settings'),
-      h('div', { class: 'actions' }, h('h2', {}, 'Dashboard'), h('button', { type: 'button', class: 'ghost small', onclick: guard(dashboardPage) }, 'Refresh')),
-      api.demo && h('p', { class: 'notice' }, 'These numbers are made up for the preview.'),
-      tiles([['Accounts now', s.accounts, `${s.unverified} never verified`], ['Ever signed up', s.signups_ever], ['Deleted accounts', s.deleted_ever],
-        ['Active today', s.active_today], ['Active in 7 days', s.active_7], ['Active in 30 days', s.active_30],
-        ['Ready for romance', s.ready_date], ['Ready for friends', s.ready_friends], ['Mutual matches made', s.matches_ever]]),
-      h('div', { class: 'charts' }, barChart('New accounts per day', s.daily, 'signups'), barChart('Active people per day', s.daily, 'active')),
-      h('div', { class: 'charts' },
-        h('div', { class: 'panel' }, h('h3', {}, 'Reports and safety'), row('Open reports', s.reports_open), row('All reports', s.reports_total),
-          Object.entries(s.reports_by_category).map(([k, n]) => row(CATEGORY_NAMES[k], n)), row('Hidden profiles', s.held), row('Banned', s.banned), row('Paused by the user', s.paused)),
-        h('div', { class: 'panel stack' }, h('h3', {}, 'Storage'),
-          meter('Photos, videos and voice notes', s.photo_bytes + s.media_bytes, (cfg.fileLimitGB || 1) * 1e9),
-          meter('Database', s.database_bytes, (cfg.databaseLimitGB || 0.5) * 1e9),
-          h('p', { class: 'mute' }, `${s.files} files. Photos ${size_(s.photo_bytes)}, videos and voice ${size_(s.media_bytes)}. ${s.profiles} profiles.`))),
-      h('details', { class: 'panel' }, h('summary', {}, 'Daily report for the last 30 days'),
-        h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, head.map(t => h('th', {}, t)))),
-          h('tbody', {}, [...s.daily].reverse().map(d => h('tr', {}, [shortDay(d.day), d.signups, d.deleted, d.active, d.matches, d.reports].map(v => h('td', {}, String(v)))))))),
-        h('button', { type: 'button', class: 'ghost small', onclick: () => downloadCsv(s.daily) }, 'Download as spreadsheet (CSV)'))));
+    const total = (key, data) => data.reduce((n, d) => n + (Number(d[key]) || 0), 0);
+    const trend = (key, data) => {
+      if (data.length < 14) return null;
+      const recent = total(key, data.slice(-7)), previous = total(key, data.slice(-14, -7));
+      if (!previous) return recent ? 'New activity this period' : 'No change';
+      const pct = Math.round((recent - previous) / previous * 100);
+      return `${pct >= 0 ? '+' : ''}${pct}% vs prior 7 days`;
+    };
+    const kpi = (title, value, detail, tone = '') => h('article', { class: 'kpi ' + tone },
+      h('span', { class: 'kpi-label' }, title),
+      h('strong', {}, value.toLocaleString()),
+      h('span', { class: 'kpi-detail' }, detail || ''));
+
+    const content = () => {
+      const daily = s.daily.slice(-period);
+      const fileUsed = s.photo_bytes + s.media_bytes;
+      const fileLimit = (cfg.fileLimitGB || 1) * 1e9;
+      const dbLimit = (cfg.databaseLimitGB || 0.5) * 1e9;
+      const filePct = Math.round(100 * fileUsed / fileLimit);
+      const dbPct = Math.round(100 * s.database_bytes / dbLimit);
+      const openReports = s.reports_open || 0;
+      const health = openReports >= 10 ? 'Review queue needs attention' : openReports > 0 ? 'Moderation queue is open' : 'No open reports';
+      const healthTone = openReports >= 10 ? 'danger' : openReports > 0 ? 'warning' : 'good';
+      const tableRows = [...daily].reverse().map(d => h('tr', {},
+        [shortDay(d.day), d.signups, d.deleted, d.active, d.matches, d.reports].map(v => h('td', {}, String(v)))));
+      const table = h('table', {},
+        h('thead', {}, h('tr', {}, head.map(t => h('th', {}, t)))),
+        h('tbody', {}, tableRows));
+      return h('div', { class: 'dashboard-page stack' },
+        h('button', { type: 'button', class: 'link back', onclick: () => settingsTab() }, 'Back to settings'),
+        h('div', { class: 'dashboard-heading' },
+          h('div', {},
+            h('p', { class: 'eyebrow' }, 'Owner tools'),
+            h('h2', {}, 'Community overview'),
+            h('p', { class: 'mute' }, `Central time · Updated ${new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`)),
+          h('div', { class: 'dashboard-actions' },
+            h('div', { class: 'period-switch', role: 'group', 'aria-label': 'Reporting period' },
+              [[7,'7 days'],[30,'30 days'],[90,'90 days']].map(([n,label]) => h('button', { type: 'button', 'aria-pressed': String(period === n), onclick: guard(async () => {
+                period = n;
+                s = await api.stats(n);
+                refreshContent();
+              }) }, label))),
+            h('button', { type: 'button', class: 'ghost small', onclick: guard(dashboardPage) }, 'Refresh'),
+            h('button', { type: 'button', class: 'ghost small', onclick: () => downloadCsv(s.daily) }, 'Export CSV'))),
+        api.demo && h('p', { class: 'demo-banner' }, 'Preview data only. Connect Supabase to display real operational metrics.'),
+        h('section', { class: 'health-banner ' + healthTone },
+          h('span', { class: 'health-dot', 'aria-hidden': 'true' }),
+          h('div', {}, h('strong', {}, health), h('p', {}, openReports ? `${openReports} open report${openReports === 1 ? ' is' : 's are'} waiting for moderator review.` : 'The safety team has no open reports right now.')),
+          openReports > 0 && h('button', { type: 'button', class: 'ghost small', onclick: () => moderationPage(true) }, 'Review reports')),
+        h('section', { class: 'kpi-grid', 'aria-label': 'Key metrics' },
+          kpi('Accounts active', s.accounts, `${s.active_today} active today`, 'violet'),
+          kpi('New sign-ups', total('signups', daily), trend('signups', daily), 'rose'),
+          kpi('Active people', s.active_30, trend('active', daily), 'blue'),
+          kpi('Mutual matches', s.matches_ever, trend('matches', daily), 'green')),
+        h('div', { class: 'charts' },
+          barChart('Sign-ups', daily, 'signups'),
+          barChart('Daily active people', daily, 'active')),
+        h('div', { class: 'dashboard-grid' },
+          h('section', { class: 'panel dashboard-panel' },
+            h('div', { class: 'panel-heading' }, h('h3', {}, 'Community readiness'), h('span', { class: 'badge neutral' }, `${s.ready_date + s.ready_friends} profiles`)),
+            row('Romance-ready', s.ready_date, '3 photos + 30 answers'),
+            row('Friend-ready', s.ready_friends, '3 photos + 30 answers'),
+            row('Paused profiles', s.paused, 'Hidden from introductions'),
+            row('Hidden profiles', s.held, 'Moderator hold')),
+          h('section', { class: 'panel dashboard-panel' },
+            h('div', { class: 'panel-heading' }, h('h3', {}, 'Safety & moderation'), h('span', { class: 'badge ' + (openReports ? 'urgent' : 'neutral') }, `${openReports} open`)),
+            row('Open reports', openReports, 'Awaiting action'),
+            row('All reports', s.reports_total, 'Since launch'),
+            row('Banned accounts', s.banned, 'Sign-in blocked'),
+            ...Object.entries(s.reports_by_category || {}).map(([k,n]) => row(CATEGORY_NAMES[k] || k, n, 'Report category')))),
+        h('div', { class: 'dashboard-grid' },
+          h('section', { class: 'panel dashboard-panel' },
+            h('div', { class: 'panel-heading' }, h('h3', {}, 'Storage'), h('span', { class: 'badge neutral' }, size_(fileUsed + s.database_bytes))),
+            meter('Photos, videos and voice', fileUsed, fileLimit),
+            meter('Database', s.database_bytes, dbLimit),
+            h('p', { class: 'mute dashboard-note' }, `${s.files} files across ${s.profiles} profiles. File and database usage refresh on each dashboard load.`)),
+          h('section', { class: 'panel dashboard-panel' },
+            h('div', { class: 'panel-heading' }, h('h3', {}, 'Retention'), h('span', { class: 'badge neutral' }, '30-day view')),
+            row('Deleted accounts', s.deleted_ever, 'Anonymous deletion records'),
+            row('Ever signed up', s.signups_ever, 'All-time accounts'),
+            row('Active today', s.active_today, 'Central time'),
+            row('Active in 7 days', s.active_7, 'Rolling 7-day window'),
+            row('Active in 30 days', s.active_30, 'Rolling 30-day window'))),
+        h('details', { class: 'panel dashboard-table-panel', open: true },
+          h('summary', {}, `Daily report · ${daily.length} days`),
+          h('div', { class: 'tablewrap' }, table)));
+    };
+    let dashboardRoot;
+    const refreshContent = () => { dashboardRoot.replaceChildren(content()); };
+    dashboardRoot = h('div', { class: 'dashboard-root' });
+    shell(true, false, dashboardRoot);
+    refreshContent();
   }
 
   const CATEGORY_NAMES = { harassment: 'Harassment or threats', fake: 'Fake profile', inappropriate: 'Inappropriate content', underage: 'May be under 18', safety: 'Safety concern', other: 'Something else' };
@@ -1057,9 +1211,25 @@
   });
   window.addEventListener('beforeunload', e => { if ((dirty || saving || formDirty) && !api.demo) e.preventDefault(); });
 
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
   // If the server cannot be reached at startup, say so and offer to try again.
   async function start() {
     try {
+      if (cfg.supabaseUrl && !/^https:\/\/[^/]+\.supabase\.co(?:\/)?$/i.test(cfg.supabaseUrl) && !/^https:\/\/[^/]+$/i.test(cfg.supabaseUrl))
+        throw new Error('Set supabaseUrl to the HTTPS URL shown by Supabase');
+      if (cfg.supabaseKey) {
+        try {
+          if (cfg.supabaseKey.includes('.')) {
+            const payload = JSON.parse(atob(cfg.supabaseKey.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+            if (payload.role === 'service_role') throw new Error('Never put the service-role key in this browser app');
+          }
+        } catch (e) {
+          if (/service-role/i.test(e.message)) throw e;
+        }
+      }
       if (!api) { api = await BWM.connect(); api.onSignedOut(() => { if (state) { state = null; dirty = false; toast('You have been signed out'); signIn(); } }); }
       await refresh();
     } catch (e) {

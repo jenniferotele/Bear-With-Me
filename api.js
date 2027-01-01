@@ -8,7 +8,7 @@
     return a; };
 
   const MIN_SCORE = 60;
-  const TERMS_VERSION = '2026-12'; // keep in step with terms_version() in schema.sql
+  const TERMS_VERSION = '2027-01'; // keep in step with terms_version() in schema.sql
   const CLASSES = ['freshman', 'sophomore', 'junior', 'senior', 'grad', 'alumni'];
   // Same rules as the database: the school year rolls over on August 1.
   const schoolYear = (d = new Date()) => d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0);
@@ -74,6 +74,8 @@
       block: async (target, reason, category) => must(await sb.rpc('block_user', { target, reason, category })),
       acceptTerms: async () => must(await sb.rpc('accept_terms', { p_version: TERMS_VERSION })),
       exportData: async () => must(await sb.rpc('export_my_data')),
+      notificationSettings: async () => must(await sb.rpc('notification_settings')),
+      saveNotificationSettings: async p => must(await sb.rpc('save_notification_settings', { p })),
       communitySize: async mode => must(await sb.rpc('community_size', { p_mode: mode })),
       async modQueue(open) {
         const rows = must(await sb.rpc('mod_queue', { p_open: open }));
@@ -87,7 +89,7 @@
       },
       review: async (target, approve, seen, reason) => must(await sb.rpc('mod_review', { target, approve, seen, reason })),
       status: async () => must(await sb.rpc('me_status')),
-      stats: async () => must(await sb.rpc('admin_stats', { p_days: 30 })),
+      stats: async (p_days = 30) => must(await sb.rpc('admin_stats', { p_days })),
       modAction: async (report, action) => must(await sb.rpc('mod_action', { report, action })),
       onSignedOut: fn => sb.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') setTimeout(fn, 0); }),
       pass: async (target, mode) => must(await sb.rpc('set_pass', { target, p_mode: mode })),
@@ -105,8 +107,26 @@
   }
 
   function demo() {
-    let me = null, signedIn = false, reports = null, waiting = null;
+    const DEMO_KEY = 'bear-with-me-demo-state';
+    let reports = null, waiting = null;
+    let savedDemo = null;
+    try { savedDemo = JSON.parse(localStorage.getItem(DEMO_KEY)); } catch { /* private mode or stale demo data */ }
+    let me = savedDemo?.me || null;
+    let signedIn = !!savedDemo?.signedIn;
+    let notificationPrefs = savedDemo?.notificationPrefs || {
+      mutual_matches: true, profile_review: true, report_updates: true, weekly_summary: false
+    };
     const liked = new Set(), blocked = new Set(), passed = new Set(), notes = {};
+    const persist = () => {
+      try { localStorage.setItem(DEMO_KEY, JSON.stringify({ me, signedIn, liked: [...liked], blocked: [...blocked], passed: [...passed], notes, notificationPrefs })); }
+      catch { /* the app remains usable if browser storage is unavailable */ }
+    };
+    if (savedDemo) {
+      savedDemo.liked?.forEach(k => liked.add(k));
+      savedDemo.blocked?.forEach(k => blocked.add(k));
+      savedDemo.passed?.forEach(k => passed.add(k));
+      Object.assign(notes, savedDemo.notes || {});
+    }
     const fresh = () => ({ profile: null, answers: {}, photos: [null, null, null], media: {} });
     // Abstract scenes stand in for photos, so no demo "person" has a face.
     const art = (hue, i) => 'data:image/svg+xml,' + encodeURIComponent(
@@ -151,10 +171,13 @@
             friend_classes: [...CLASSES], friend_age_min: 18, friend_age_max: 30, bio: '', note: '', instagram: 'demo_taylor', snapchat: '', phone: '', paused: false },
           answers: Object.fromEntries(QUESTIONS.map(q => [q.id, { answer: 0, acceptable: [0, 1], weight: 3, dealbreaker: false, friend_dealbreaker: false }])),
           photos: [0, 1, 2].map(i => art(330, i)), media: {} };
+        persist();
       },
       sendCode: async () => {},
-      async acceptTerms() { me.status.terms = true; },
+      async acceptTerms() { me.status.terms = true; persist(); },
       exportData: async () => ({ exported_at: new Date().toISOString(), email: me.email, profile: me.profile, answers: me.answers, note: 'Demo data' }),
+      notificationSettings: async () => structuredClone(notificationPrefs),
+      saveNotificationSettings: async p => { notificationPrefs = { ...notificationPrefs, ...p }; persist(); },
       communitySize: async () => null,
       onSignedOut() {},
       async modReviews() {
@@ -164,9 +187,10 @@
       async review(id) { waiting = waiting.filter(x => x.id !== id); },
       status: async () => me.status,
       // Made-up numbers so the dashboard can be previewed.
-      async stats() {
-        const daily = Array.from({ length: 30 }, (_, i) => {
-          const d = new Date(); d.setDate(d.getDate() - 29 + i);
+      async stats(p_days = 30) {
+        const days = Math.max(7, Math.min(90, p_days));
+        const daily = Array.from({ length: days }, (_, i) => {
+          const d = new Date(); d.setDate(d.getDate() - (days - 1) + i);
           return { day: d.toLocaleDateString('en-CA'), signups: 3 + (i * 7) % 11, deleted: i % 9 === 4 ? 1 : 0, matches: (i * 5) % 7, active: 40 + i * 3 + (i * 13) % 17, reports: i % 12 === 6 ? 1 : 0 };
         });
         return { accounts: 212, unverified: 9, signups_ever: 221, deleted_ever: 9, profiles: 198, ready_date: 131, ready_friends: 104, paused: 6,
@@ -180,17 +204,23 @@
         return reports.filter(r => (r.status === 'open') === open);
       },
       async modAction(id, action) { reports.find(r => r.id === id).status = { dismiss: 'dismissed', hold: 'held', ban: 'banned', restore: 'dismissed' }[action]; },
-      async verify(email, token) { if (!/^\d{6}$/.test(token)) throw new Error('Demo mode: type any 6 digits'); signedIn = true; me = me || { ...fresh(), status: { terms: false, removed: false, held: false, moderator: false, review: 'approved' } }; me.email = email; },
+      async verify(email, token) { if (!/^\d{6}$/.test(token)) throw new Error('Demo mode: type any 6 digits'); signedIn = true; me = me || { ...fresh(), status: { terms: false, removed: false, held: false, moderator: false, review: 'approved' } }; me.email = email; persist(); },
       async changeEmail(email) { this.pending = email; },
-      async confirmEmail(email, token) { if (!/^\d{6}$/.test(token)) throw new Error('Demo mode: type any 6 digits'); me.email = this.pending; },
-      signOut: async () => { signedIn = false; },
+      async confirmEmail(email, token) { if (!/^\d{6}$/.test(token)) throw new Error('Demo mode: type any 6 digits'); me.email = this.pending; persist(); },
+      signOut: async () => { signedIn = false; persist(); },
       load: async () => signedIn ? structuredClone(me) : null,
-      async saveProfile(p) { if (ageOf(p.birthdate) < 18) throw new Error('You must be 18 or older'); me.profile = p; },
-      saveAnswers: async a => { me.answers = structuredClone(a); },
-      async savePhoto(slot, blob) { me.photos[slot] = URL.createObjectURL(blob); },
-      async saveMedia(key, blob) { me.media[key] = URL.createObjectURL(blob); },
-      async removeMedia(key) { delete me.media[key]; },
-      async note(id, text, mode) { notes[mode + id] = text.trim(); },
+      async saveProfile(p) { if (ageOf(p.birthdate) < 18) throw new Error('You must be 18 or older'); me.profile = p; persist(); },
+      saveAnswers: async a => { me.answers = structuredClone(a); persist(); },
+      async savePhoto(slot, blob) {
+        me.photos[slot] = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob); });
+        persist();
+      },
+      async saveMedia(key, blob) {
+        me.media[key] = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob); });
+        persist();
+      },
+      async removeMedia(key) { delete me.media[key]; persist(); },
+      async note(id, text, mode) { notes[mode + id] = text.trim(); persist(); },
       async matches(mode) {
         const p = me.profile, friends = mode === 'friends';
         // Only the questions that count for this mode.
@@ -221,18 +251,18 @@
               common: QUESTIONS.filter(q => SHAREABLE.includes(q.cat) && countsFor(q, mode) && a[q.id]?.answer === o.answers[q.id].answer).slice(0, 4).map(q => q.id) };
           }).filter(x => x.mutual || x.score >= MIN_SCORE).sort((x, y) => y.mutual - x.mutual || y.liked - x.liked || y.score - x.score).slice(0, 12);
       },
-      like: async (id, on, mode) => { on ? liked.add(mode + id) : liked.delete(mode + id); },
-      block: async id => { blocked.add(id); liked.delete('date' + id); liked.delete('friends' + id); },
-      async pass(id, mode) { liked.delete(mode + id); passed.add(mode + id); },
-      async restore(id) { if (!id) return passed.clear(); passed.delete('date' + id); passed.delete('friends' + id); },
+      like: async (id, on, mode) => { on ? liked.add(mode + id) : liked.delete(mode + id); persist(); },
+      block: async id => { blocked.add(id); liked.delete('date' + id); liked.delete('friends' + id); persist(); },
+      async pass(id, mode) { liked.delete(mode + id); passed.add(mode + id); persist(); },
+      async restore(id) { if (!id) passed.clear(); else { passed.delete('date' + id); passed.delete('friends' + id); } persist(); },
       async hidden() {
         const name = id => people.find(o => o.id === id)?.first_name;
         return { blocked: [...blocked].map(id => ({ id, name: name(id) })),
           passed: [...passed].map(k => { const mode = k.startsWith('date') ? 'date' : 'friends', id = k.slice(mode.length); return { id, mode, name: name(id) }; })
             .filter(x => !blocked.has(x.id)) };
       },
-      async unblock(id) { blocked.delete(id); },
-      deleteAccount: async () => { me = null; signedIn = false; liked.clear(); blocked.clear(); passed.clear(); },
+      async unblock(id) { blocked.delete(id); persist(); },
+      deleteAccount: async () => { me = null; signedIn = false; liked.clear(); blocked.clear(); passed.clear(); Object.keys(notes).forEach(k => delete notes[k]); persist(); },
     };
   }
 

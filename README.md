@@ -4,7 +4,20 @@ Matchmaking for people with a @baylor.edu or @alumni.baylor.edu email.
 
 ## Try it
 Open `preview.html` (or `index.html`) in a browser. With `config.js` empty it runs in demo mode:
-made-up people, any 6-digit code, nothing saved.
+made-up people, any 6-digit code, and demo changes saved only in this browser. No real email or Supabase request is sent.
+
+For the full beginner-friendly launch process, follow [LAUNCH_GUIDE.md](LAUNCH_GUIDE.md).
+
+## Repository launch check
+
+Run:
+
+```bash
+npm run launch-check
+```
+
+This reports missing files, invalid JavaScript, unconfigured Supabase values, secret-key mistakes, and
+configuration warnings. It does not create external accounts or deploy anything.
 
 ## Go live
 1. **Get a domain** you control (needed to send sign-in emails).
@@ -55,6 +68,9 @@ Settings > Owner > Dashboard shows accounts now and ever, deletions, active peop
 reports and storage, with a 30-day table you can download. Counting starts when the database is set up. Deleted
 accounts are kept only as anonymous counts. "Active" means a signed-in person opened the app that day (Central time).
 Visitors who never sign in are not counted. Set `fileLimitGB` and `databaseLimitGB` in `config.js` to match your plan.
+
+The dashboard includes 7-, 30- and 90-day reporting periods, operational health summaries, retention metrics,
+moderation counts, plan/storage meters, and CSV export. Live values come from authenticated owner RPCs.
 
 ## Tests
 `cd tests && npm install && npm test` checks the database rules (sign-up restrictions, privacy, matching, moderation).

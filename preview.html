@@ -361,6 +361,79 @@ button.record.on::before{border-radius:2px}
 .photos>div>button{margin-top:6px}
 .nophoto{display:flex;align-items:center;justify-content:center;text-align:center;background:#efeafa;color:var(--mute);font-size:.8rem;aspect-ratio:3/4;padding:8px;width:100%}
 .summary-card>.nophoto{width:110px;flex:none}
+
+/* owner dashboard */
+.dashboard-root{width:100%}
+.dashboard-page{gap:18px}
+.dashboard-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px}
+.dashboard-heading h2{font-size:clamp(1.8rem,4vw,2.8rem)}
+.eyebrow{color:var(--berry);font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.14em;margin-bottom:4px}
+.dashboard-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.period-switch{display:inline-flex;padding:3px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.period-switch button{border:0;border-radius:7px;background:transparent;color:var(--mute);padding:7px 10px;font-size:.78rem}
+.period-switch button[aria-pressed=true]{background:var(--plum);color:#fff}
+.demo-banner{border:1px solid #dac7a7;background:#fff8e8;color:#6e5222;border-radius:12px;padding:10px 14px;font-size:.88rem}
+.health-banner{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.health-banner.good{border-color:#bddbc7;background:#eff8f2}
+.health-banner.warning{border-color:#edcf99;background:#fff8e8}
+.health-banner.danger{border-color:#e5b2b2;background:#fff1f1}
+.health-dot{width:10px;height:10px;border-radius:50%;background:#4e9b69;box-shadow:0 0 0 5px #4e9b6918;flex:none}
+.health-banner.warning .health-dot{background:#a97926;box-shadow:0 0 0 5px #a9792618}
+.health-banner.danger .health-dot{background:#b44141;box-shadow:0 0 0 5px #b4414118}
+.health-banner div{flex:1}
+.health-banner p{font-size:.86rem;color:var(--mute)}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.kpi{position:relative;overflow:hidden;background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 16px;display:flex;flex-direction:column;min-height:112px}
+.kpi-label{color:var(--mute);font-size:.78rem;font-weight:700}
+.kpi strong{font-size:1.75rem;line-height:1.15;margin:8px 0 5px;font-variant-numeric:tabular-nums}
+.kpi-detail{color:var(--mute);font-size:.78rem}
+.dashboard-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.dashboard-panel{padding:18px}
+.panel-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.panel-heading h3{font-family:var(--body);font-weight:700}
+.badge.neutral{background:#f1edf7;border-color:var(--line);color:var(--mute)}
+.metric-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.metric-row:last-child{border-bottom:0}
+.metric-name{font-size:.88rem;font-weight:600}
+.metric-value{font-weight:800;font-variant-numeric:tabular-nums}
+.metric-detail{grid-column:1/-1;color:var(--mute);font-size:.78rem}
+.dashboard-note{font-size:.78rem;margin-top:10px}
+.dashboard-table-panel{padding:18px}
+.dashboard-table-panel .tablewrap{margin-top:14px}
+.dashboard-page .charts{align-items:stretch}
+.dashboard-page .chart{min-width:0}
+.chart-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:4px}
+.chart-heading h3{font-size:1rem}
+.chart-expand{white-space:nowrap}
+.chart-detail{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin-top:12px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);font-size:.82rem}
+.chart-detail strong{grid-row:1/3}
+.chart-detail .mute{grid-column:2}
+.chart-detail[hidden]{display:none}
+.chart .plot{min-height:170px}
+.chart-tooltip{position:absolute;z-index:5;bottom:72%;width:128px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:#fff;box-shadow:0 8px 24px #24123a1f;pointer-events:none;font-size:.78rem;line-height:1.35}
+.chart-tooltip strong,.chart-tooltip span{display:block}
+.chart-tooltip strong{font-size:.82rem}
+.chart-tooltip[hidden]{display:none}
+.chart-expanded{grid-column:1/-1}
+.chart-expanded .plot{height:240px}
+.chart-expanded .bars{height:220px}
+.chart-expanded .chart-detail{grid-template-columns:120px repeat(3,1fr);align-items:center}
+.chart-expanded .chart-detail strong{grid-row:auto}
+.chart-expanded .chart-detail .mute{grid-column:auto}
+.bars span:focus-visible{outline:3px solid #7a55e0;outline-offset:-2px}
+.bars span[aria-selected=true]{background:#24123a0d}
+@media (max-width:820px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboard-heading{align-items:flex-start}
+}
+@media (max-width:560px){
+  .dashboard-heading{display:block}
+  .dashboard-actions{margin-top:12px}
+  .health-banner{align-items:flex-start}
+  .health-banner button{margin-left:auto}
+  .kpi-grid,.dashboard-grid{grid-template-columns:minmax(0,1fr)}
+  .kpi{min-height:112px}
+}
 </style>
 </head>
 <body>
@@ -519,11 +592,10 @@ if (typeof module !== 'undefined') module.exports = { CATEGORIES, QUESTIONS, SHA
 /* Terms, privacy and safety text. Written to match what the app actually does.
    Have someone qualified review it before launch, and bump the version in api.js and schema.sql when it changes. */
 window.BWM_PAGES = function (cfg) {
-  const who = cfg.operatorName || 'the students who run Bear With Me';
   const contact = cfg.supportEmail ? `Email ${cfg.supportEmail}.` : 'A contact address has not been added yet.';
   return {
     terms: ['Terms of use', [
-      ['Who runs this', `Bear With Me is run by ${who}. It is not an official Baylor University service, and Baylor does not endorse or operate it.`],
+      ['Who runs this', 'Bear With Me was created and is run by a Baylor student. It is not an official Baylor University service, and Baylor does not endorse or operate it.'],
       ['Who can join', 'You must be 18 or older and control a @baylor.edu or @alumni.baylor.edu email address. One account per person.'],
       ['What you agree to', 'Use your own recent photos and honest answers. Follow the community guidelines. Do not use the app to sell anything, collect information about people, or contact anyone who has not shown interest in you.'],
       ['Your content', 'You keep ownership of what you upload. You allow us to store it and show it to other members as the app describes, until you delete it.'],
@@ -568,7 +640,7 @@ window.BWM_PAGES = function (cfg) {
     return a; };
 
   const MIN_SCORE = 60;
-  const TERMS_VERSION = '2026-12'; // keep in step with terms_version() in schema.sql
+  const TERMS_VERSION = '2027-01'; // keep in step with terms_version() in schema.sql
   const CLASSES = ['freshman', 'sophomore', 'junior', 'senior', 'grad', 'alumni'];
   // Same rules as the database: the school year rolls over on August 1.
   const schoolYear = (d = new Date()) => d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0);
@@ -634,6 +706,8 @@ window.BWM_PAGES = function (cfg) {
       block: async (target, reason, category) => must(await sb.rpc('block_user', { target, reason, category })),
       acceptTerms: async () => must(await sb.rpc('accept_terms', { p_version: TERMS_VERSION })),
       exportData: async () => must(await sb.rpc('export_my_data')),
+      notificationSettings: async () => must(await sb.rpc('notification_settings')),
+      saveNotificationSettings: async p => must(await sb.rpc('save_notification_settings', { p })),
       communitySize: async mode => must(await sb.rpc('community_size', { p_mode: mode })),
       async modQueue(open) {
         const rows = must(await sb.rpc('mod_queue', { p_open: open }));
@@ -647,7 +721,7 @@ window.BWM_PAGES = function (cfg) {
       },
       review: async (target, approve, seen, reason) => must(await sb.rpc('mod_review', { target, approve, seen, reason })),
       status: async () => must(await sb.rpc('me_status')),
-      stats: async () => must(await sb.rpc('admin_stats', { p_days: 30 })),
+      stats: async (p_days = 30) => must(await sb.rpc('admin_stats', { p_days })),
       modAction: async (report, action) => must(await sb.rpc('mod_action', { report, action })),
       onSignedOut: fn => sb.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') setTimeout(fn, 0); }),
       pass: async (target, mode) => must(await sb.rpc('set_pass', { target, p_mode: mode })),
@@ -665,8 +739,26 @@ window.BWM_PAGES = function (cfg) {
   }
 
   function demo() {
-    let me = null, signedIn = false, reports = null, waiting = null;
+    const DEMO_KEY = 'bear-with-me-demo-state';
+    let reports = null, waiting = null;
+    let savedDemo = null;
+    try { savedDemo = JSON.parse(localStorage.getItem(DEMO_KEY)); } catch { /* private mode or stale demo data */ }
+    let me = savedDemo?.me || null;
+    let signedIn = !!savedDemo?.signedIn;
+    let notificationPrefs = savedDemo?.notificationPrefs || {
+      mutual_matches: true, profile_review: true, report_updates: true, weekly_summary: false
+    };
     const liked = new Set(), blocked = new Set(), passed = new Set(), notes = {};
+    const persist = () => {
+      try { localStorage.setItem(DEMO_KEY, JSON.stringify({ me, signedIn, liked: [...liked], blocked: [...blocked], passed: [...passed], notes, notificationPrefs })); }
+      catch { /* the app remains usable if browser storage is unavailable */ }
+    };
+    if (savedDemo) {
+      savedDemo.liked?.forEach(k => liked.add(k));
+      savedDemo.blocked?.forEach(k => blocked.add(k));
+      savedDemo.passed?.forEach(k => passed.add(k));
+      Object.assign(notes, savedDemo.notes || {});
+    }
     const fresh = () => ({ profile: null, answers: {}, photos: [null, null, null], media: {} });
     // Abstract scenes stand in for photos, so no demo "person" has a face.
     const art = (hue, i) => 'data:image/svg+xml,' + encodeURIComponent(
@@ -711,10 +803,13 @@ window.BWM_PAGES = function (cfg) {
             friend_classes: [...CLASSES], friend_age_min: 18, friend_age_max: 30, bio: '', note: '', instagram: 'demo_taylor', snapchat: '', phone: '', paused: false },
           answers: Object.fromEntries(QUESTIONS.map(q => [q.id, { answer: 0, acceptable: [0, 1], weight: 3, dealbreaker: false, friend_dealbreaker: false }])),
           photos: [0, 1, 2].map(i => art(330, i)), media: {} };
+        persist();
       },
       sendCode: async () => {},
-      async acceptTerms() { me.status.terms = true; },
+      async acceptTerms() { me.status.terms = true; persist(); },
       exportData: async () => ({ exported_at: new Date().toISOString(), email: me.email, profile: me.profile, answers: me.answers, note: 'Demo data' }),
+      notificationSettings: async () => structuredClone(notificationPrefs),
+      saveNotificationSettings: async p => { notificationPrefs = { ...notificationPrefs, ...p }; persist(); },
       communitySize: async () => null,
       onSignedOut() {},
       async modReviews() {
@@ -724,9 +819,10 @@ window.BWM_PAGES = function (cfg) {
       async review(id) { waiting = waiting.filter(x => x.id !== id); },
       status: async () => me.status,
       // Made-up numbers so the dashboard can be previewed.
-      async stats() {
-        const daily = Array.from({ length: 30 }, (_, i) => {
-          const d = new Date(); d.setDate(d.getDate() - 29 + i);
+      async stats(p_days = 30) {
+        const days = Math.max(7, Math.min(90, p_days));
+        const daily = Array.from({ length: days }, (_, i) => {
+          const d = new Date(); d.setDate(d.getDate() - (days - 1) + i);
           return { day: d.toLocaleDateString('en-CA'), signups: 3 + (i * 7) % 11, deleted: i % 9 === 4 ? 1 : 0, matches: (i * 5) % 7, active: 40 + i * 3 + (i * 13) % 17, reports: i % 12 === 6 ? 1 : 0 };
         });
         return { accounts: 212, unverified: 9, signups_ever: 221, deleted_ever: 9, profiles: 198, ready_date: 131, ready_friends: 104, paused: 6,
@@ -740,17 +836,23 @@ window.BWM_PAGES = function (cfg) {
         return reports.filter(r => (r.status === 'open') === open);
       },
       async modAction(id, action) { reports.find(r => r.id === id).status = { dismiss: 'dismissed', hold: 'held', ban: 'banned', restore: 'dismissed' }[action]; },
-      async verify(email, token) { if (!/^\d{6}$/.test(token)) throw new Error('Demo mode: type any 6 digits'); signedIn = true; me = me || { ...fresh(), status: { terms: false, removed: false, held: false, moderator: false, review: 'approved' } }; me.email = email; },
+      async verify(email, token) { if (!/^\d{6}$/.test(token)) throw new Error('Demo mode: type any 6 digits'); signedIn = true; me = me || { ...fresh(), status: { terms: false, removed: false, held: false, moderator: false, review: 'approved' } }; me.email = email; persist(); },
       async changeEmail(email) { this.pending = email; },
-      async confirmEmail(email, token) { if (!/^\d{6}$/.test(token)) throw new Error('Demo mode: type any 6 digits'); me.email = this.pending; },
-      signOut: async () => { signedIn = false; },
+      async confirmEmail(email, token) { if (!/^\d{6}$/.test(token)) throw new Error('Demo mode: type any 6 digits'); me.email = this.pending; persist(); },
+      signOut: async () => { signedIn = false; persist(); },
       load: async () => signedIn ? structuredClone(me) : null,
-      async saveProfile(p) { if (ageOf(p.birthdate) < 18) throw new Error('You must be 18 or older'); me.profile = p; },
-      saveAnswers: async a => { me.answers = structuredClone(a); },
-      async savePhoto(slot, blob) { me.photos[slot] = URL.createObjectURL(blob); },
-      async saveMedia(key, blob) { me.media[key] = URL.createObjectURL(blob); },
-      async removeMedia(key) { delete me.media[key]; },
-      async note(id, text, mode) { notes[mode + id] = text.trim(); },
+      async saveProfile(p) { if (ageOf(p.birthdate) < 18) throw new Error('You must be 18 or older'); me.profile = p; persist(); },
+      saveAnswers: async a => { me.answers = structuredClone(a); persist(); },
+      async savePhoto(slot, blob) {
+        me.photos[slot] = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob); });
+        persist();
+      },
+      async saveMedia(key, blob) {
+        me.media[key] = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(blob); });
+        persist();
+      },
+      async removeMedia(key) { delete me.media[key]; persist(); },
+      async note(id, text, mode) { notes[mode + id] = text.trim(); persist(); },
       async matches(mode) {
         const p = me.profile, friends = mode === 'friends';
         // Only the questions that count for this mode.
@@ -781,18 +883,18 @@ window.BWM_PAGES = function (cfg) {
               common: QUESTIONS.filter(q => SHAREABLE.includes(q.cat) && countsFor(q, mode) && a[q.id]?.answer === o.answers[q.id].answer).slice(0, 4).map(q => q.id) };
           }).filter(x => x.mutual || x.score >= MIN_SCORE).sort((x, y) => y.mutual - x.mutual || y.liked - x.liked || y.score - x.score).slice(0, 12);
       },
-      like: async (id, on, mode) => { on ? liked.add(mode + id) : liked.delete(mode + id); },
-      block: async id => { blocked.add(id); liked.delete('date' + id); liked.delete('friends' + id); },
-      async pass(id, mode) { liked.delete(mode + id); passed.add(mode + id); },
-      async restore(id) { if (!id) return passed.clear(); passed.delete('date' + id); passed.delete('friends' + id); },
+      like: async (id, on, mode) => { on ? liked.add(mode + id) : liked.delete(mode + id); persist(); },
+      block: async id => { blocked.add(id); liked.delete('date' + id); liked.delete('friends' + id); persist(); },
+      async pass(id, mode) { liked.delete(mode + id); passed.add(mode + id); persist(); },
+      async restore(id) { if (!id) passed.clear(); else { passed.delete('date' + id); passed.delete('friends' + id); } persist(); },
       async hidden() {
         const name = id => people.find(o => o.id === id)?.first_name;
         return { blocked: [...blocked].map(id => ({ id, name: name(id) })),
           passed: [...passed].map(k => { const mode = k.startsWith('date') ? 'date' : 'friends', id = k.slice(mode.length); return { id, mode, name: name(id) }; })
             .filter(x => !blocked.has(x.id)) };
       },
-      async unblock(id) { blocked.delete(id); },
-      deleteAccount: async () => { me = null; signedIn = false; liked.clear(); blocked.clear(); passed.clear(); },
+      async unblock(id) { blocked.delete(id); persist(); },
+      deleteAccount: async () => { me = null; signedIn = false; liked.clear(); blocked.clear(); passed.clear(); Object.keys(notes).forEach(k => delete notes[k]); persist(); },
     };
   }
 
@@ -1147,7 +1249,7 @@ window.BWM_PAGES = function (cfg) {
     el.append('Bear With Me');
     return el;
   }
-  const banner = () => api.demo && h('div', { class: 'demo' }, 'Demo preview. People are made up and nothing is saved or sent.');
+  const banner = () => api.demo && h('div', { class: 'demo' }, 'Demo preview. People are made up; changes stay in this browser and nothing is sent.');
   const footer = () => h('footer', { class: 'mute' },
     h('p', {}, 'A student-created matchmaking app. A Baylor email is required to join. Not an official Baylor University app.'),
     h('p', { class: 'links' }, ['terms', 'privacy', 'safety', 'guidelines'].map(k =>
@@ -1942,6 +2044,7 @@ window.BWM_PAGES = function (cfg) {
         item('Quiz and deal breakers', 'Review or change your answers', () => { tab = 'quiz'; render(); })),
       list('Privacy and safety',
         item('Privacy', p.paused ? 'Profile paused' : 'Profile visible to eligible matches', privacyPage),
+        item('Email notifications', 'Choose which updates you receive', notificationPage),
         item('Set aside and blocked', 'Restore or unblock people', guard(hiddenPage)),
         item('Safety tips', 'Before you meet', () => policyPage('safety'))),
       state.status.admin && list('Owner', item('Dashboard', 'Sign-ups, activity, reports and storage', guard(dashboardPage))),
@@ -1984,6 +2087,34 @@ window.BWM_PAGES = function (cfg) {
       toggle('paused', 'Pause my profile', 'Hides you from new matches. Existing mutual matches stay.'),
       toggle('show_major', 'Show my major', 'Off by default, because it can make you easier to identify.')),
       h('p', { class: 'mute' }, 'Your last name and email are never shown to other users. Contact info appears only when you are both interested.'));
+  }
+  async function notificationPage() {
+    const prefs = await api.notificationSettings();
+    const toggle = (key, title, detail) => h('label', { class: 'item toggle' },
+      h('span', {}, h('strong', {}, title), h('span', { class: 'mute block' }, detail)),
+      h('input', { type: 'checkbox', role: 'switch', checked: !!prefs[key], onchange: async e => {
+        prefs[key] = e.target.checked;
+        e.target.disabled = true;
+        try {
+          await api.saveNotificationSettings(prefs);
+          toast('Email preference saved');
+        } catch (err) {
+          prefs[key] = !e.target.checked;
+          e.target.checked = prefs[key];
+          toast(err.message);
+        }
+        e.target.disabled = false;
+      } }));
+    page_('Email notifications', h('div', { class: 'stack' },
+      h('p', { class: 'mute' }, `Messages are sent to ${state.email || 'your sign-in email'}. You can change these preferences at any time.`),
+      h('div', { class: 'list' },
+        toggle('mutual_matches', 'Mutual matches', 'Email each person when both of you choose to connect.'),
+        toggle('profile_review', 'Profile review updates', 'Notify me when photos or media are approved or need changes.'),
+        toggle('report_updates', 'Report updates', 'Notify me about moderator decisions on reports I submitted.'),
+        toggle('weekly_summary', 'Weekly community summary', 'Send a short non-urgent summary once per week.')),
+      api.demo
+        ? h('p', { class: 'notice' }, 'Preview only: no email will be sent.')
+        : h('p', { class: 'mute' }, 'Email delivery also depends on the SMTP provider and notification worker described in the launch guide.')));
   }
   async function hiddenPage() {
     const data = await api.hidden();
@@ -2038,15 +2169,63 @@ window.BWM_PAGES = function (cfg) {
     const max = Math.max(1, ...daily.map(d => d[key]));
     const total = daily.reduce((n, d) => n + d[key], 0);
     const readout = h('p', { class: 'mute', role: 'status' });
+    const detail = h('div', { class: 'chart-detail', hidden: true });
+    const chart = h('div', { class: 'panel chart' });
+    const tooltip = h('div', { class: 'chart-tooltip', role: 'tooltip', hidden: true });
     const latest = daily[daily.length - 1];
-    const say = d => { readout.textContent = `${shortDay(d.day)}: ${d[key]}`; };
+    let selected = latest;
+    const say = d => {
+      selected = d;
+      readout.textContent = `${shortDay(d.day)}: ${d[key].toLocaleString()} ${title.toLowerCase()}`;
+      detail.hidden = false;
+      const index = daily.indexOf(d);
+      const previous = index > 0 ? daily[index - 1][key] : null;
+      const change = previous == null ? null : d[key] - previous;
+      detail.replaceChildren(
+        h('strong', {}, shortDay(d.day)),
+        h('span', {}, `${d[key].toLocaleString()} ${title.toLowerCase()}`),
+        h('span', { class: 'mute' }, change == null ? 'First day in this view' : `${change >= 0 ? '+' : ''}${change.toLocaleString()} from the previous day`),
+        h('span', { class: 'mute' }, `${total ? Math.round(100 * d[key] / total) : 0}% of the period total`)
+      );
+    };
+    const showTooltip = (d, el) => {
+      tooltip.replaceChildren(
+        h('strong', {}, shortDay(d.day)),
+        h('span', {}, `${d[key].toLocaleString()} ${title.toLowerCase()}`)
+      );
+      const rect = el.getBoundingClientRect();
+      tooltip.style.left = `${Math.max(6, Math.min(chart.clientWidth - 150, rect.left - chart.getBoundingClientRect().left - 64))}px`;
+      tooltip.hidden = false;
+    };
     say(latest);
-    return h('div', { class: 'panel chart' }, h('h3', {}, title), readout,
-      h('div', { class: 'plot' }, h('span', { class: 'peak mute' }, String(max)),
-        h('div', { class: 'bars', role: 'img', 'aria-label': `${title}: ${total} over ${daily.length} days, highest ${max}. Full numbers are in the table below.`, onpointerleave: () => say(latest) },
-          daily.map(d => { const i = h('i'); i.style.height = `${100 * d[key] / max}%`;
-            return h('span', { onpointerenter: () => say(d), onclick: () => say(d) }, i); }))),
-      h('div', { class: 'axis mute' }, h('span', {}, shortDay(daily[0].day)), h('span', {}, shortDay(latest.day))));
+    const bars = h('div', { class: 'bars', role: 'img',
+      'aria-label': `${title}: ${total} over ${daily.length} days, highest ${max}. Click a bar for a detailed view.`,
+      onpointerleave: () => { tooltip.hidden = true; } },
+      daily.map(d => {
+        const i = h('i'); i.style.height = `${Math.max(d[key] ? 4 : 1, 100 * d[key] / max)}%`;
+        const bar = h('span', {
+          'aria-label': `${shortDay(d.day)}: ${d[key]} ${title.toLowerCase()}`,
+          tabindex: '0',
+          onpointerenter: () => showTooltip(d, bar),
+          onpointerleave: () => { tooltip.hidden = true; },
+          onfocus: () => showTooltip(d, bar),
+          onblur: () => { tooltip.hidden = true; },
+          onclick: () => { say(d); chart.classList.add('chart-expanded'); bar.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); },
+          onkeydown: e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); say(d); chart.classList.add('chart-expanded'); } }
+        }, i);
+        return bar;
+      }));
+    const expand = h('button', { type: 'button', class: 'chart-expand ghost small',
+      onclick: () => chart.classList.toggle('chart-expanded') }, 'Zoom chart');
+    chart.replaceChildren(
+      h('div', { class: 'chart-heading' }, h('h3', {}, title), expand),
+      readout,
+      h('div', { class: 'plot' }, h('span', { class: 'peak mute' }, String(max)), tooltip, bars),
+      detail,
+      h('div', { class: 'axis mute' }, h('span', {}, shortDay(daily[0].day)), h('span', {}, shortDay(latest.day)))
+    );
+    say(selected);
+    return chart;
   }
 
   function meter(label, used, limit) {
@@ -2065,28 +2244,105 @@ window.BWM_PAGES = function (cfg) {
   }
 
   async function dashboardPage() {
-    const s = await api.stats();
-    const row = (label, value) => h('div', { class: 'calc-row' }, h('span', {}, label), h('strong', {}, String(value)));
+    let s = await api.stats(30);
+    let period = 30;
+    const row = (label, value, detail) => h('div', { class: 'metric-row' },
+      h('span', { class: 'metric-name' }, label),
+      h('span', { class: 'metric-value' }, String(value)),
+      detail && h('span', { class: 'metric-detail' }, detail));
     const head = ['Day', 'New', 'Deleted', 'Active', 'Matches', 'Reports'];
-    shell(true, false, h('div', { class: 'stack' },
-      h('button', { type: 'button', class: 'link back', onclick: () => settingsTab() }, 'Back to settings'),
-      h('div', { class: 'actions' }, h('h2', {}, 'Dashboard'), h('button', { type: 'button', class: 'ghost small', onclick: guard(dashboardPage) }, 'Refresh')),
-      api.demo && h('p', { class: 'notice' }, 'These numbers are made up for the preview.'),
-      tiles([['Accounts now', s.accounts, `${s.unverified} never verified`], ['Ever signed up', s.signups_ever], ['Deleted accounts', s.deleted_ever],
-        ['Active today', s.active_today], ['Active in 7 days', s.active_7], ['Active in 30 days', s.active_30],
-        ['Ready for romance', s.ready_date], ['Ready for friends', s.ready_friends], ['Mutual matches made', s.matches_ever]]),
-      h('div', { class: 'charts' }, barChart('New accounts per day', s.daily, 'signups'), barChart('Active people per day', s.daily, 'active')),
-      h('div', { class: 'charts' },
-        h('div', { class: 'panel' }, h('h3', {}, 'Reports and safety'), row('Open reports', s.reports_open), row('All reports', s.reports_total),
-          Object.entries(s.reports_by_category).map(([k, n]) => row(CATEGORY_NAMES[k], n)), row('Hidden profiles', s.held), row('Banned', s.banned), row('Paused by the user', s.paused)),
-        h('div', { class: 'panel stack' }, h('h3', {}, 'Storage'),
-          meter('Photos, videos and voice notes', s.photo_bytes + s.media_bytes, (cfg.fileLimitGB || 1) * 1e9),
-          meter('Database', s.database_bytes, (cfg.databaseLimitGB || 0.5) * 1e9),
-          h('p', { class: 'mute' }, `${s.files} files. Photos ${size_(s.photo_bytes)}, videos and voice ${size_(s.media_bytes)}. ${s.profiles} profiles.`))),
-      h('details', { class: 'panel' }, h('summary', {}, 'Daily report for the last 30 days'),
-        h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, head.map(t => h('th', {}, t)))),
-          h('tbody', {}, [...s.daily].reverse().map(d => h('tr', {}, [shortDay(d.day), d.signups, d.deleted, d.active, d.matches, d.reports].map(v => h('td', {}, String(v)))))))),
-        h('button', { type: 'button', class: 'ghost small', onclick: () => downloadCsv(s.daily) }, 'Download as spreadsheet (CSV)'))));
+    const total = (key, data) => data.reduce((n, d) => n + (Number(d[key]) || 0), 0);
+    const trend = (key, data) => {
+      if (data.length < 14) return null;
+      const recent = total(key, data.slice(-7)), previous = total(key, data.slice(-14, -7));
+      if (!previous) return recent ? 'New activity this period' : 'No change';
+      const pct = Math.round((recent - previous) / previous * 100);
+      return `${pct >= 0 ? '+' : ''}${pct}% vs prior 7 days`;
+    };
+    const kpi = (title, value, detail, tone = '') => h('article', { class: 'kpi ' + tone },
+      h('span', { class: 'kpi-label' }, title),
+      h('strong', {}, value.toLocaleString()),
+      h('span', { class: 'kpi-detail' }, detail || ''));
+
+    const content = () => {
+      const daily = s.daily.slice(-period);
+      const fileUsed = s.photo_bytes + s.media_bytes;
+      const fileLimit = (cfg.fileLimitGB || 1) * 1e9;
+      const dbLimit = (cfg.databaseLimitGB || 0.5) * 1e9;
+      const filePct = Math.round(100 * fileUsed / fileLimit);
+      const dbPct = Math.round(100 * s.database_bytes / dbLimit);
+      const openReports = s.reports_open || 0;
+      const health = openReports >= 10 ? 'Review queue needs attention' : openReports > 0 ? 'Moderation queue is open' : 'No open reports';
+      const healthTone = openReports >= 10 ? 'danger' : openReports > 0 ? 'warning' : 'good';
+      const tableRows = [...daily].reverse().map(d => h('tr', {},
+        [shortDay(d.day), d.signups, d.deleted, d.active, d.matches, d.reports].map(v => h('td', {}, String(v)))));
+      const table = h('table', {},
+        h('thead', {}, h('tr', {}, head.map(t => h('th', {}, t)))),
+        h('tbody', {}, tableRows));
+      return h('div', { class: 'dashboard-page stack' },
+        h('button', { type: 'button', class: 'link back', onclick: () => settingsTab() }, 'Back to settings'),
+        h('div', { class: 'dashboard-heading' },
+          h('div', {},
+            h('p', { class: 'eyebrow' }, 'Owner tools'),
+            h('h2', {}, 'Community overview'),
+            h('p', { class: 'mute' }, `Central time · Updated ${new Date().toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}`)),
+          h('div', { class: 'dashboard-actions' },
+            h('div', { class: 'period-switch', role: 'group', 'aria-label': 'Reporting period' },
+              [[7,'7 days'],[30,'30 days'],[90,'90 days']].map(([n,label]) => h('button', { type: 'button', 'aria-pressed': String(period === n), onclick: guard(async () => {
+                period = n;
+                s = await api.stats(n);
+                refreshContent();
+              }) }, label))),
+            h('button', { type: 'button', class: 'ghost small', onclick: guard(dashboardPage) }, 'Refresh'),
+            h('button', { type: 'button', class: 'ghost small', onclick: () => downloadCsv(s.daily) }, 'Export CSV'))),
+        api.demo && h('p', { class: 'demo-banner' }, 'Preview data only. Connect Supabase to display real operational metrics.'),
+        h('section', { class: 'health-banner ' + healthTone },
+          h('span', { class: 'health-dot', 'aria-hidden': 'true' }),
+          h('div', {}, h('strong', {}, health), h('p', {}, openReports ? `${openReports} open report${openReports === 1 ? ' is' : 's are'} waiting for moderator review.` : 'The safety team has no open reports right now.')),
+          openReports > 0 && h('button', { type: 'button', class: 'ghost small', onclick: () => moderationPage(true) }, 'Review reports')),
+        h('section', { class: 'kpi-grid', 'aria-label': 'Key metrics' },
+          kpi('Accounts active', s.accounts, `${s.active_today} active today`, 'violet'),
+          kpi('New sign-ups', total('signups', daily), trend('signups', daily), 'rose'),
+          kpi('Active people', s.active_30, trend('active', daily), 'blue'),
+          kpi('Mutual matches', s.matches_ever, trend('matches', daily), 'green')),
+        h('div', { class: 'charts' },
+          barChart('Sign-ups', daily, 'signups'),
+          barChart('Daily active people', daily, 'active')),
+        h('div', { class: 'dashboard-grid' },
+          h('section', { class: 'panel dashboard-panel' },
+            h('div', { class: 'panel-heading' }, h('h3', {}, 'Community readiness'), h('span', { class: 'badge neutral' }, `${s.ready_date + s.ready_friends} profiles`)),
+            row('Romance-ready', s.ready_date, '3 photos + 30 answers'),
+            row('Friend-ready', s.ready_friends, '3 photos + 30 answers'),
+            row('Paused profiles', s.paused, 'Hidden from introductions'),
+            row('Hidden profiles', s.held, 'Moderator hold')),
+          h('section', { class: 'panel dashboard-panel' },
+            h('div', { class: 'panel-heading' }, h('h3', {}, 'Safety & moderation'), h('span', { class: 'badge ' + (openReports ? 'urgent' : 'neutral') }, `${openReports} open`)),
+            row('Open reports', openReports, 'Awaiting action'),
+            row('All reports', s.reports_total, 'Since launch'),
+            row('Banned accounts', s.banned, 'Sign-in blocked'),
+            ...Object.entries(s.reports_by_category || {}).map(([k,n]) => row(CATEGORY_NAMES[k] || k, n, 'Report category')))),
+        h('div', { class: 'dashboard-grid' },
+          h('section', { class: 'panel dashboard-panel' },
+            h('div', { class: 'panel-heading' }, h('h3', {}, 'Storage'), h('span', { class: 'badge neutral' }, size_(fileUsed + s.database_bytes))),
+            meter('Photos, videos and voice', fileUsed, fileLimit),
+            meter('Database', s.database_bytes, dbLimit),
+            h('p', { class: 'mute dashboard-note' }, `${s.files} files across ${s.profiles} profiles. File and database usage refresh on each dashboard load.`)),
+          h('section', { class: 'panel dashboard-panel' },
+            h('div', { class: 'panel-heading' }, h('h3', {}, 'Retention'), h('span', { class: 'badge neutral' }, '30-day view')),
+            row('Deleted accounts', s.deleted_ever, 'Anonymous deletion records'),
+            row('Ever signed up', s.signups_ever, 'All-time accounts'),
+            row('Active today', s.active_today, 'Central time'),
+            row('Active in 7 days', s.active_7, 'Rolling 7-day window'),
+            row('Active in 30 days', s.active_30, 'Rolling 30-day window'))),
+        h('details', { class: 'panel dashboard-table-panel', open: true },
+          h('summary', {}, `Daily report · ${daily.length} days`),
+          h('div', { class: 'tablewrap' }, table)));
+    };
+    let dashboardRoot;
+    const refreshContent = () => { dashboardRoot.replaceChildren(content()); };
+    dashboardRoot = h('div', { class: 'dashboard-root' });
+    shell(true, false, dashboardRoot);
+    refreshContent();
   }
 
   const CATEGORY_NAMES = { harassment: 'Harassment or threats', fake: 'Fake profile', inappropriate: 'Inappropriate content', underage: 'May be under 18', safety: 'Safety concern', other: 'Something else' };
@@ -2158,9 +2414,25 @@ window.BWM_PAGES = function (cfg) {
   });
   window.addEventListener('beforeunload', e => { if ((dirty || saving || formDirty) && !api.demo) e.preventDefault(); });
 
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
   // If the server cannot be reached at startup, say so and offer to try again.
   async function start() {
     try {
+      if (cfg.supabaseUrl && !/^https:\/\/[^/]+\.supabase\.co(?:\/)?$/i.test(cfg.supabaseUrl) && !/^https:\/\/[^/]+$/i.test(cfg.supabaseUrl))
+        throw new Error('Set supabaseUrl to the HTTPS URL shown by Supabase');
+      if (cfg.supabaseKey) {
+        try {
+          if (cfg.supabaseKey.includes('.')) {
+            const payload = JSON.parse(atob(cfg.supabaseKey.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));
+            if (payload.role === 'service_role') throw new Error('Never put the service-role key in this browser app');
+          }
+        } catch (e) {
+          if (/service-role/i.test(e.message)) throw e;
+        }
+      }
       if (!api) { api = await BWM.connect(); api.onSignedOut(() => { if (state) { state = null; dirty = false; toast('You have been signed out'); signIn(); } }); }
       await refresh();
     } catch (e) {

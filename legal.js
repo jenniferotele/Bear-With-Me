@@ -1,11 +1,10 @@
 /* Terms, privacy and safety text. Written to match what the app actually does.
    Have someone qualified review it before launch, and bump the version in api.js and schema.sql when it changes. */
 window.BWM_PAGES = function (cfg) {
-  const who = cfg.operatorName || 'the students who run Bear With Me';
   const contact = cfg.supportEmail ? `Email ${cfg.supportEmail}.` : 'A contact address has not been added yet.';
   return {
     terms: ['Terms of use', [
-      ['Who runs this', `Bear With Me is run by ${who}. It is not an official Baylor University service, and Baylor does not endorse or operate it.`],
+      ['Who runs this', 'Bear With Me was created and is run by a Baylor student. It is not an official Baylor University service, and Baylor does not endorse or operate it.'],
       ['Who can join', 'You must be 18 or older and control a @baylor.edu or @alumni.baylor.edu email address. One account per person.'],
       ['What you agree to', 'Use your own recent photos and honest answers. Follow the community guidelines. Do not use the app to sell anything, collect information about people, or contact anyone who has not shown interest in you.'],
       ['Your content', 'You keep ownership of what you upload. You allow us to store it and show it to other members as the app describes, until you delete it.'],
