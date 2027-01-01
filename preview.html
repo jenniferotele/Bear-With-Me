@@ -1,0 +1,2177 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bear With Me</title>
+<meta name="description" content="Student-run matchmaking for romance or friendship. A Baylor email is required to join.">
+<meta name="theme-color" content="#24123a">
+<meta name="claude:search" content="Bear With Me is a student-run matchmaking app prototype. Users set up a profile with three photos, answer a compatibility quiz with deal breakers, and see ranked matches.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap">
+<style>
+:root{
+  --plum:#24123a; --plum-2:#3a1f58; --berry:#a8295f; --berry-dk:#8a1f4d; --lilac:#c9b6ee; --apricot:#f4c3a1;
+  --paper:#f8f6fb; --card:#fff; --ink:#24123a; --mute:#6a5d7c; --line:#e6e0ef;
+  --display:"Young Serif",Georgia,serif; --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:400;line-height:1.15;margin:0}
+h1{font-size:clamp(2.4rem,6vw,4.1rem);letter-spacing:-.015em}
+h2{font-size:clamp(1.6rem,3.5vw,2.2rem)}
+h3{font-size:1.15rem;line-height:1.35}
+p{margin:0}
+.mute{color:var(--mute);font-size:.92rem}
+.wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+.narrow{max-width:700px}
+.stack>*+*{margin-top:16px}
+
+/* brand */
+.brand{display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-size:1.2rem;white-space:nowrap}
+.brand svg{width:30px;height:28px}
+.tag{font-size:.78rem;border:1px solid currentColor;border-radius:99px;padding:3px 10px;opacity:.75;white-space:nowrap}
+.demo{background:var(--apricot);color:var(--plum);font-size:.82rem;text-align:center;padding:6px 14px}
+
+/* controls */
+button{font:600 .95rem var(--body);border:1.5px solid var(--berry);background:var(--berry);color:#fff;border-radius:12px;padding:12px 22px;cursor:pointer;transition:background .15s,border-color .15s}
+button:hover{background:var(--berry-dk);border-color:var(--berry-dk)}
+button.ghost{background:transparent;color:var(--plum);border-color:var(--line)}
+button.ghost:hover{border-color:var(--plum);background:transparent}
+button.link{border:0;background:none;color:var(--mute);padding:8px 4px;text-decoration:underline;text-underline-offset:3px;font-weight:500}
+button.link:hover{color:var(--ink);background:none}
+button:disabled{opacity:.45;cursor:default}
+.wide{width:100%}
+:focus-visible{outline:3px solid #7a55e0;outline-offset:2px}
+label,.label{display:block;font-weight:600;font-size:.88rem;margin:0 0 6px}
+input,select,textarea{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font:400 1rem var(--body);background:#fff;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--plum);outline:none}
+input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--lilac)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--berry);flex:none;margin:3px 0 0}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:.88rem}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;margin:0;font-weight:500;position:relative}
+.chip input{position:absolute;opacity:0;width:1px;height:1px}
+.chip span{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 15px;cursor:pointer;font-size:.9rem}
+.chip span:hover{border-color:var(--lilac)}
+.chip input:checked+span{background:var(--plum);border-color:var(--plum);color:#fff}
+.chip.accept input:checked+span{background:#eee7fb;border-color:#8a6fc4;color:var(--plum)}
+.chip input:focus-visible+span{outline:3px solid #7a55e0;outline-offset:2px}
+
+/* landing */
+.hero{background:var(--plum);color:#fff;padding-bottom:64px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:20px;padding-bottom:44px}
+.split{display:grid;grid-template-columns:1.1fr .9fr;gap:48px;align-items:center}
+.hero .lede{font-size:1.12rem;color:#ddd3ee;max-width:30rem;margin:18px 0 26px}
+.signin{background:#fff;color:var(--ink);border-radius:20px;padding:22px;max-width:440px}
+.signin>*+*{margin-top:14px}
+.arches{position:relative;height:440px;max-width:420px;width:100%;margin:0 auto}
+.arches i{position:absolute;width:64%;height:390px;border-radius:999px 999px 22px 22px}
+.arches i:first-child{left:0;top:0;background:linear-gradient(#d8558a,#8a1f4d)}
+.arches i:nth-child(2){right:0;top:50px;background:linear-gradient(var(--lilac),#8a6fc4);mix-blend-mode:screen;opacity:.82}
+.bubble{position:absolute;background:#fff;color:var(--ink);border-radius:16px;padding:12px 16px;box-shadow:0 14px 40px #0d041f55;font-size:.9rem}
+.bubble b{display:block;font-family:var(--display);font-weight:400;font-size:1.02rem}
+.bubble.a{left:-6px;top:120px}.bubble.b{right:-6px;top:232px}.bubble.c{left:19%;bottom:14px;background:var(--apricot)}
+section.band{padding-top:64px;padding-bottom:8px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:28px;counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;border-top:2px solid var(--plum);padding-top:14px}
+.steps li::before{content:counter(s);font-family:var(--display);font-size:2rem;color:var(--berry)}
+.steps h3{margin:4px 0 6px}
+.promise{display:grid;grid-template-columns:1fr 1.3fr;gap:40px;margin-top:64px;background:#ede7f8;border-radius:28px;padding:36px}
+.promise ul{margin:0;padding:0;list-style:none}
+.promise li{padding:12px 0;border-bottom:1px solid #d5c9ec}
+.promise li:last-child{border:0}
+footer{padding:44px 22px 36px;text-align:center}
+
+/* app */
+.bar{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.bar .wrap{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:64px;flex-wrap:wrap}
+nav{display:flex;gap:4px;background:var(--paper);border-radius:14px;padding:4px;margin:8px 0}
+nav button{background:transparent;border-color:transparent;color:var(--mute);padding:7px 14px}
+nav button:hover{background:#fff;border-color:var(--line)}
+nav button[aria-current=page]{background:var(--plum);border-color:var(--plum);color:#fff}
+main.wrap{padding-top:36px;padding-bottom:72px}
+main h2+p{margin-top:6px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:26px}
+.stepper{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 28px}
+.stepper li{flex:1;border-top:4px solid var(--line);padding-top:8px;font-size:.85rem;color:var(--mute);font-weight:600}
+.stepper li.on{border-color:var(--berry);color:var(--ink)}
+.stepper li.done{border-color:var(--plum)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.group{border:0;padding:0;margin:0;min-width:0}
+legend{font-family:var(--display);font-size:1.15rem;padding:0;margin-bottom:14px}
+fieldset+fieldset{border-top:1px solid var(--line);padding-top:22px;margin-top:26px}
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.slot{margin:0;cursor:pointer;position:relative}
+.slot input{position:absolute;opacity:0;width:1px;height:1px}
+.slot:focus-within .frame{outline:3px solid #7a55e0;outline-offset:2px}
+.frame{display:flex;align-items:center;justify-content:center;width:100%;aspect-ratio:3/4;border-radius:14px;object-fit:cover;background:#efeafa;border:1.5px dashed #a993d6;color:var(--plum);text-align:center;font-size:.85rem}
+img.frame{border:0}
+.progress{height:8px;background:var(--line);border-radius:9px;overflow:hidden;margin:14px 0 8px}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,#8a6fc4,var(--berry));transition:width .25s}
+.quiz{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;align-items:start}
+.side{position:sticky;top:92px;max-height:calc(100vh - 108px);overflow-y:auto;scrollbar-width:none}
+.side::-webkit-scrollbar{display:none}
+.summary{font-weight:600;margin-bottom:14px}
+.summary .mute{font-weight:400;font-size:.85rem}
+.summary .progress{margin:8px 0}
+nav.sections{display:flex;flex-direction:column;gap:2px;background:none;padding:0;margin:0}
+.sections button{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;padding:8px 12px;font-size:.88rem;font-weight:500;color:var(--ink)}
+.sections button[aria-current=step],.sections button[aria-current=step]:hover{background:#ece6f8;border-color:#ece6f8;font-weight:700}
+.tally{font-size:.76rem;color:var(--mute);min-width:26px;text-align:right}
+.sections .full .tally{color:var(--berry);font-size:.95rem;font-weight:700}
+.jump{display:none}
+.qlist{counter-reset:q;margin-top:18px}
+.q{counter-increment:q;background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:14px}
+.q h3{font-family:var(--body);font-weight:600;font-size:1.08rem;margin-bottom:14px}
+.q h3::before{content:counter(q) ". ";color:var(--mute);font-weight:500}
+.q .more{margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.q .more>*+*{margin-top:16px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);max-width:440px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:3px}
+.seg .chip span{display:block;width:100%;text-align:center;border-color:transparent;background:none;border-radius:9px;padding:6px 4px;font-size:.85rem}
+.seg .chip input:checked+span{background:var(--plum);color:#fff}
+.warn{color:#9a1b1b;font-size:.88rem;font-weight:600}
+.dock{position:sticky;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:12px 0;display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.foot{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto}
+.foot button{padding:10px 18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:22px;margin-top:24px;align-items:start}
+.match{background:#fff;border:1px solid var(--line);border-radius:24px;overflow:hidden}
+.match.mutual{border:2px solid var(--berry)}
+.match .main{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.thumbs{display:flex;gap:6px;padding:10px 18px 0}
+.thumbs button{padding:0;width:46px;height:60px;border-radius:8px;overflow:hidden;border:2px solid transparent;background:none}
+.thumbs button[aria-pressed=true]{border-color:var(--berry)}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.info{padding:14px 18px 16px}
+.info>*+*{margin-top:10px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.ring{--p:0;flex:none;width:60px;height:60px;border-radius:50%;background:conic-gradient(var(--berry) calc(var(--p)*1%),#ece7f5 0);display:grid;place-items:center}
+.ring span{width:48px;height:48px;border-radius:50%;background:#fff;display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{background:#eee7fb;border-radius:8px;padding:3px 10px;font-size:.82rem}
+.yay{background:var(--plum);color:#fff;border-radius:14px;padding:12px 16px}
+.actions{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.empty{text-align:center;padding:48px 24px;margin-top:24px}
+#toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);background:var(--plum);color:#fff;padding:12px 18px;border-radius:12px;width:max-content;max-width:90vw;z-index:20;box-shadow:0 10px 30px #0d041f40}
+#toast:empty{display:none}
+
+@media (max-width:820px){
+  .split,.promise,.steps{grid-template-columns:1fr}
+  .arches{height:370px;max-width:340px}.arches i{height:320px}
+  .bubble.a{top:90px}.bubble.b{top:185px}
+  .promise{padding:24px}
+}
+@media (max-width:820px){
+  .quiz{grid-template-columns:minmax(0,1fr);gap:20px}
+  .side{position:static;max-height:none}
+  nav.sections{display:none}
+  .jump{display:block}
+}
+@media (max-width:560px){ .q{padding:18px} .dock .foot{width:100%} .foot button{flex:1;padding:10px 8px} }
+@media (max-width:560px){ .grid2{grid-template-columns:1fr} .panel{padding:20px} .photos{gap:8px} .bar .tag{display:none} }
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.need{background:#ffffff14;border:1px solid #ffffff38;border-radius:14px;padding:12px 16px;max-width:440px;margin:0 0 16px;font-size:.92rem}
+.need.light{background:#eee7fb;border-color:#d5c9ec;max-width:none;margin:16px 0 0}
+.count{display:block;text-align:right;font-size:.75rem;color:var(--mute)}
+.text{white-space:pre-line;overflow-wrap:anywhere}
+.row.end{justify-content:flex-end}
+audio{width:100%;max-width:320px;height:40px}
+.clips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.clip{width:100%;aspect-ratio:3/4;object-fit:contain;background:var(--plum);border-radius:12px;display:block}
+.filebtn{display:flex;align-items:center;justify-content:center;text-align:center;margin:0;padding:10px 18px;border:1.5px dashed #a993d6;border-radius:12px;background:#efeafa;cursor:pointer;position:relative}
+.filebtn input{position:absolute;opacity:0;width:1px;height:1px}
+.filebtn:focus-within{outline:3px solid #7a55e0}
+.vslot .filebtn{aspect-ratio:3/4;padding:8px;font-weight:500;font-size:.85rem}
+.vslot{text-align:center}
+.recording{border-color:var(--berry);color:var(--berry)}
+details summary{cursor:pointer;font-weight:600}
+.explained{border-top:1px solid var(--line);padding:10px 0;margin-top:8px}
+.notebox{background:var(--paper);border-radius:14px;padding:14px}
+.notebox>*+*{margin-top:8px}
+.match.solo{max-width:420px;margin-left:auto;margin-right:auto}
+.overlay{position:fixed;inset:0;background:#160a26d9;display:grid;place-items:center;padding:12px;z-index:30;overflow:auto}
+.crop{background:#fff;border-radius:20px;padding:18px;width:min(380px,100%)}
+.crop>*+*{margin-top:10px}
+.crop canvas{display:block;width:min(100%,39vh);aspect-ratio:3/4;margin:0 auto;border-radius:14px;touch-action:none;cursor:grab}
+.crop input[type=range]{padding:0;border:0;accent-color:var(--berry)}
+.crop .row button{padding:8px 14px;font-size:.88rem}
+
+.hint{font-size:.8rem;margin-top:4px}
+.submit{margin-top:20px}
+@media (max-width:560px){ header nav{width:100%} header nav button{flex:1;padding:7px 4px;font-size:.88rem} }
+
+fieldset[hidden]+fieldset{border-top:0}
+.modes{display:inline-flex;gap:4px;background:#ece6f8;border-radius:99px;padding:4px;margin:14px 0 6px}
+.modes button{border-radius:99px;background:transparent;border-color:transparent;color:var(--plum);padding:8px 26px}
+.modes button:hover{background:#fff;border-color:transparent}
+.modes button[aria-pressed=true]{background:var(--plum);border-color:var(--plum);color:#fff}
+
+.choice{display:block;width:100%;text-align:left;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:18px;padding:20px 22px}
+.choice:hover{background:#f3effc;border-color:var(--plum)}
+.choice strong{display:block;font-family:var(--display);font-weight:400;font-size:1.4rem}
+.choice span{color:var(--mute);font-weight:400}
+main>.modes{margin:0 0 22px}
+@media (max-width:560px){ main>.modes{display:flex} main>.modes button{flex:1;padding:8px 6px;font-size:.85rem} }
+
+/* navigation */
+.icon{display:none}
+.icon svg{width:22px;height:22px;display:block}
+@media (max-width:700px){
+  .bar .wrap{justify-content:center;min-height:56px}
+  .bar{backdrop-filter:none}
+  header nav.tabs{position:fixed;left:0;right:0;bottom:0;margin:0;border-radius:0;background:#fff;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:10}
+  header nav.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;font-size:.72rem;border-radius:12px}
+  header nav.tabs button[aria-current=page],header nav.tabs button[aria-current=page]:hover{background:#eee7fb;border-color:#eee7fb;color:var(--plum)}
+  .icon{display:block}
+  .bar{position:static}
+  body:has(nav.tabs){padding-bottom:72px}
+  body:has(nav.tabs) .dock{bottom:66px}
+  body:has(nav.tabs) #toast{bottom:150px}
+}
+/* curated matches */
+.group-title{font-size:1.2rem;margin:26px 0 12px}
+section>.cards{margin-top:0}
+.summary-card{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0;overflow:hidden;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:22px;font-weight:400}
+.summary-card:hover{background:#fff;border-color:#a993d6}
+.summary-card.mutual{border:2px solid var(--berry)}
+.summary-card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block}
+.summary-body{display:block;padding:16px 18px 18px}
+.summary-body>*+*{margin-top:8px}
+.summary-body .head>span{min-width:0}
+.summary-body strong{font-family:var(--display);font-weight:400;font-size:1.25rem}
+.block{display:block}
+.fit{display:block;font-weight:700;color:var(--berry);font-size:.92rem}
+.status{display:inline-block;border-radius:8px;padding:3px 10px;font-size:.8rem;font-weight:600;background:#eee7fb}
+.status.on{background:var(--plum);color:#fff}
+.skeleton{aspect-ratio:3/5;border-radius:22px;background:linear-gradient(100deg,#eee9f6 40%,#f7f4fc 50%,#eee9f6 60%);background-size:200% 100%;animation:shine 1.2s linear infinite}
+@keyframes shine{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skeleton{animation:none}}
+.why{margin:0;padding-left:18px}
+.decide>button{flex:1}
+.back{align-self:flex-start;margin-bottom:8px}
+/* settings */
+.list{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.item{display:flex;width:100%;justify-content:space-between;align-items:center;gap:14px;text-align:left;margin:0;padding:15px 18px;background:#fff;color:var(--ink);border:0;border-radius:0;font-weight:400;font-size:.95rem}
+.item+.item{border-top:1px solid var(--line)}
+button.item:hover{background:#f6f3fc}
+.item strong{font-weight:600}
+.item .mute{font-size:.85rem;overflow-wrap:anywhere}
+.chev{flex:none;width:8px;height:8px;border-top:2px solid var(--mute);border-right:2px solid var(--mute);transform:rotate(45deg)}
+.item.danger{color:#9a1b1b}
+button.small{padding:7px 14px;font-size:.85rem}
+.toggle{cursor:pointer}
+input[type=checkbox][role=switch]{appearance:none;width:46px;height:28px;border-radius:99px;background:#cfc6dd;position:relative;margin:0;cursor:pointer;flex:none}
+input[role=switch]::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .15s}
+input[role=switch]:checked{background:var(--berry)}
+input[role=switch]:checked::after{left:21px}
+/* On phones the curated list reads like a set of introductions, not a feed of big photos. */
+@media (max-width:560px){
+  .cards{grid-template-columns:1fr;gap:14px}
+  .summary-card{flex-direction:row}
+  .summary-card img{width:116px;height:auto;align-self:flex-start;margin:14px 0 14px 14px;border-radius:12px;flex:none}
+  .summary-body{flex:1;min-width:0;padding:14px}
+  .summary-body strong{font-size:1.1rem}
+  .summary-body .ring{width:48px;height:48px}
+  .summary-body .ring span{width:38px;height:38px;font-size:.78rem}
+  body:has(nav.tabs) .dock{bottom:63px}
+}
+
+.calc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.calc-row{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92rem;font-variant-numeric:tabular-nums}
+.calc-row:last-of-type{border-bottom:0;font-weight:700}
+.calc p{margin-top:8px;font-size:.82rem}
+p .link{min-height:0;padding:0;line-height:inherit;display:inline;vertical-align:baseline}
+
+/* loading, errors, notices */
+.splash{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;min-height:70vh;color:var(--mute)}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--berry);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+.offline{position:sticky;top:0;z-index:30;background:var(--plum);color:#fff;text-align:center;padding:8px 14px;font-size:.88rem}
+.notice{background:#fdeee3;border:1px solid var(--apricot);border-radius:14px;padding:12px 16px;margin-top:14px}
+.failed{margin-top:60px;text-align:center}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--paper);overflow-y:auto;padding:28px 0 48px}
+.prose p{margin-top:4px;max-width:65ch}
+footer .links{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 16px;margin-top:8px}
+button.link.inline{padding:0;font:inherit;display:inline;color:var(--berry)}
+.row.center{justify-content:center}
+button.small{padding:8px 14px;font-size:.86rem}
+.new{margin-left:8px;background:var(--apricot);color:var(--plum);border-radius:99px;padding:1px 9px;font:600 .72rem var(--body)}
+.badge{border:1px solid var(--line);border-radius:99px;padding:3px 11px;font-size:.8rem;font-weight:600}
+.badge.urgent{background:var(--berry);border-color:var(--berry);color:#fff}
+.quote{background:var(--paper);border-radius:12px;padding:12px 14px}
+.strip{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.strip img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px}
+
+/* separation between form groups (beats .group's reset) */
+.group+.group{border-top:1px solid var(--line);padding-top:22px;margin-top:26px}
+.group[hidden]+.group{border-top:0}
+.row .filebtn{flex:0 0 auto}
+/* match profile: photos beside the details on wide screens */
+@media (min-width:900px){
+  .match.solo.detail{max-width:none;display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);grid-template-rows:auto 1fr;align-items:start;overflow:visible}
+  .detail>.main{grid-area:1/1;border-radius:23px 23px 0 0}
+  .detail>.thumbs{grid-area:2/1}
+  .detail>.info{grid-area:1/2/3/3;padding:28px 32px}
+  .detail .decide{max-width:420px}
+}
+/* phones: the form comes first, decoration stays out of the way */
+@media (max-width:760px){ .hero .arches{display:none} .hero{padding-bottom:36px} .top{padding-bottom:28px} }
+.group+.group>legend{float:left;width:100%}
+.group+.group>legend+*{clear:both}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+
+/* owner dashboard */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;min-width:0}
+.tile strong{font:700 1.9rem/1.25 var(--body)}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;align-items:start}
+.plot{position:relative;margin-top:22px;border-bottom:1px solid var(--line)}
+.peak{position:absolute;right:0;top:-22px;font-size:.78rem}
+.bars{display:flex;align-items:flex-end;gap:2px;height:140px;border-top:1px dashed var(--line)}
+.bars span{flex:1;height:100%;display:flex;align-items:flex-end;cursor:pointer}
+.bars i{display:block;width:100%;background:var(--berry);border-radius:4px 4px 0 0}
+.bars span:hover i{background:var(--berry-dk)}
+.axis{display:flex;justify-content:space-between;font-size:.78rem}
+summary{cursor:pointer;font-weight:600}
+.tablewrap{overflow-x:auto;margin:12px 0}
+table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;white-space:nowrap}
+@media (max-width:560px){ .tiles{grid-template-columns:1fr 1fr} .charts{grid-template-columns:minmax(0,1fr)} th,td{padding:5px 3px} table{font-size:.76rem} }
+
+/* in-app camera and recorder */
+.studio{text-align:center}
+.studio>*+*{margin-top:12px}
+.viewfinder{position:relative;background:var(--plum);border-radius:16px;overflow:hidden;aspect-ratio:3/4;max-height:52vh;margin-left:auto;margin-right:auto}
+.viewfinder video{width:100%;height:100%;object-fit:cover;display:block}
+.viewfinder video[controls]{object-fit:contain}
+.viewfinder video.mirror{transform:scaleX(-1)}
+.viewfinder.flat{aspect-ratio:auto;background:none}
+.viewfinder audio{width:100%}
+.countdown{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 5rem var(--body);color:#fff;text-shadow:0 2px 20px #000a}
+.levels{display:block;width:100%;height:56px;background:var(--paper);border-radius:12px}
+.heard.silent{color:var(--berry);font-weight:600}
+.timecode{font-weight:600;font-variant-numeric:tabular-nums}
+.timecode.ending{color:var(--berry)}
+button.record::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:#fff;margin-right:9px}
+button.record.on::before{border-radius:2px}
+.vslot .filebtn+button{width:100%;margin-top:6px}
+.photos>div>button{margin-top:6px}
+.nophoto{display:flex;align-items:center;justify-content:center;text-align:center;background:#efeafa;color:var(--mute);font-size:.8rem;aspect-ratio:3/4;padding:8px;width:100%}
+.summary-card>.nophoto{width:110px;flex:none}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding:24px">Bear With Me needs JavaScript turned on.</p></noscript>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>window.BWM_CONFIG={};</script>
+<script>
+/* Quiz bank. After editing, run `node build-seed.js` and re-run the generated seed in Supabase. */
+const CATEGORIES = [
+  ['faith', 'Faith and spirituality'],
+  ['goals', 'Relationship goals'],
+  ['values', 'Values and views'],
+  ['life', 'Daily life and habits'],
+  ['comm', 'Communication and conflict'],
+  ['family', 'Family and future'],
+  ['money', 'Money and ambition'],
+  ['social', 'Social life'],
+  ['fun', 'Fun stuff'],
+];
+const Q = (id, cat, text, ...options) => ({ id, cat, text, options });
+const QUESTIONS = [
+  Q('f1','faith','How would you describe your faith?','Christian, central to my life','Christian, still growing or exploring','Another faith','Spiritual, not religious','Not religious'),
+  Q('f2','faith','How often do you attend church or religious services?','Weekly or more','A few times a month','Occasionally','Rarely or never'),
+  Q('f3','faith','Should a partner share your beliefs?','Yes, it is essential','Preferably','It does not matter to me'),
+  Q('f4','faith','Praying or doing devotionals together sounds...','Essential','Nice sometimes','Not for me'),
+  Q('f5','faith','Physical intimacy before marriage?','Waiting until marriage','Some boundaries','Open with the right person','Prefer to discuss in person'),
+
+  Q('g1','goals','What are you looking for right now?','Dating toward marriage','A serious relationship','Casual dating, see what happens','New friends first'),
+  Q('g2','goals','When would you like to be married?','Within 2 years','In 3 to 5 years','Someday, no timeline','Not sure I want to'),
+  Q('g3','goals','How much time together each week feels right?','Nearly every day','3 or 4 days','1 or 2 days'),
+  Q('g4','goals','Long distance after graduation?','I would make it work','Only for a while','No'),
+  Q('g5','goals','Public affection?','Love it','A little is fine','Keep it private'),
+  Q('g6','goals','Who plans and pays for dates?','Whoever asks','Take turns','Split it','I prefer traditional roles'),
+
+  Q('v1','values','Your politics lean...','Conservative','Moderate','Liberal','Not very political'),
+  Q('v2','values','Dating someone with different politics?','No problem','Depends on the issue','Hard for me'),
+  Q('v3','values','What matters most in a partner?','Kindness','Faith','Drive','Humor'),
+  Q('v4','values','How do you give back?','Volunteer regularly','Now and then','Not much right now'),
+  Q('v5','values','Honesty: a small white lie to spare feelings is...','Fine','Sometimes okay','Never okay'),
+
+  Q('l1','life','Do you drink alcohol?','Never','Rarely','Socially (21+)','Often (21+)'),
+  Q('l2','life','Do you smoke or vape?','No','Occasionally','Yes'),
+  Q('l3','life','Cannabis or other recreational drugs?','Never','Occasionally','Regularly'),
+  Q('l4','life','You are most alive...','Early morning','Afternoon','Late at night'),
+  Q('l5','life','How often do you exercise?','Almost daily','A few times a week','Rarely'),
+  Q('l6','life','Your room or apartment right now is...','Spotless','Lived-in but tidy','Creative chaos'),
+  Q('l7','life','Pets?','Love them, want them','Like other people\'s','Not a pet person or allergic'),
+
+  Q('c1','comm','When upset, you usually...','Talk it out right away','Cool off, then talk','Keep it to myself'),
+  Q('c2','comm','How often should partners text during the day?','Constantly','A few check-ins','Mostly save it for in person'),
+  Q('c3','comm','You feel most loved through...','Words','Quality time','Acts of service','Gifts','Physical touch'),
+  Q('c4','comm','Close friendships with people your partner could be attracted to?','Totally fine','Fine with boundaries','Uncomfortable'),
+  Q('c5','comm','After an argument you need...','Reassurance','Space','A plan to fix it','A laugh'),
+  Q('c6','comm','Therapy or counseling is...','Healthy for anyone','Useful in a crisis','Not for me'),
+
+  Q('h1','family','Do you want children?','Yes','Maybe','No'),
+  Q('h2','family','How close are you with your family?','Very close','Fairly close','Independent'),
+  Q('h3','family','Where do you picture living?','Big city','Suburbs','Small town or country','Wherever life leads'),
+  Q('h4','family','Staying in Texas after school?','Definitely','Open to it','Planning to leave'),
+  Q('h5','family','At home, responsibilities should be...','Split evenly','Based on strengths and schedules','Fairly traditional'),
+
+  Q('m1','money','With money, you are a...','Saver','Balanced','Spender'),
+  Q('m2','money','How ambitious is your career plan?','Very, it is a top priority','Balanced with life','Still figuring it out'),
+  Q('m3','money','Debt makes you...','Very anxious','Cautious','Relaxed if there is a plan'),
+  Q('m4','money','If a partner got a great job across the country...','I would move','We would weigh it together','My career comes first'),
+  Q('m5','money','How hard do you study?','Library is my home','Steady','Deadline sprinter','Already graduated'),
+
+  Q('s1','social','Ideal Friday night?','Big event or party','Small group hangout','One-on-one date','Recharging alone'),
+  Q('s2','social','You are more...','Extroverted','In between','Introverted'),
+  Q('s3','social','Greek life?','Involved and love it','Neutral','Not my scene'),
+  Q('s4','social','Game day?','Never miss it','Go for the vibes','Skip it'),
+  Q('s5','social','Should partners share friend groups?','Mostly','Some overlap','Keep them separate'),
+
+  Q('u1','fun','Dream date?','Coffee and a long walk','Dinner somewhere nice','Outdoor adventure','Concert or show'),
+  Q('u2','fun','Pick a trip.','Mountains','Beach','European cities','Road trip'),
+  Q('u3','fun','Music you play most?','Country','Pop or hip-hop','Worship','Indie or rock','A bit of everything'),
+  Q('u4','fun','Your humor is...','Dry','Goofy','Sarcastic','Wholesome'),
+  Q('u5','fun','Free Saturday?','Lake or trail','Farmers market and brunch','Games or movies','Catch up on work'),
+  Q('u6','fun','Food adventurousness?','I will try anything','Somewhat','I have my favorites'),
+];
+/* The friend quiz. It shares no questions with the dating quiz, so answers and deal breakers stay separate. */
+const FRIEND_CATEGORIES = [
+  ['fr_want', 'What you want'],
+  ['fr_time', 'Hanging out'],
+  ['fr_habits', 'Habits and lifestyle'],
+  ['fr_trust', 'Trust and support'],
+  ['fr_values', 'Faith and values'],
+  ['fr_school', 'School and goals'],
+  ['fr_fun', 'Just for fun'],
+];
+QUESTIONS.push(
+  Q('p1','fr_want','What are you hoping to find?','A few close friends','A bigger group','Activity buddies','Study partners'),
+  Q('p2','fr_want','How often would you like to hang out?','Several times a week','About weekly','Now and then'),
+  Q('p6','fr_want','Are you looking for a roommate or study buddy?','Study buddy','Roommate','Just people to hang out with'),
+  Q('p7','fr_want','A good friend is above all...','Loyal','Honest','Fun','A good listener'),
+  Q('w5','fr_want','Should your friends all know each other?','Yes, one big group','Some overlap is nice','I like separate circles'),
+  Q('w6','fr_want','Making friends, you are usually...','The one who reaches out','Happy either way','Waiting to be invited'),
+
+  Q('p3','fr_time','Favorite way to spend time with friends?','Food or coffee','Sports or outdoors','Games or movies','Studying together','Church or service'),
+  Q('p5','fr_time','Making plans, you are...','The planner','Happy to join','Spontaneous'),
+  Q('t3','fr_time','Your ideal weekend with friends?','Big night out','Small get-together','A day trip','A quiet night in'),
+  Q('t4','fr_time','Your social battery...','Never runs out','Needs a recharge now and then','Runs out quickly'),
+  Q('t5','fr_time','Game days are for...','Being in the stands','A watch party','Doing something else'),
+  Q('t6','fr_time','Group chats are...','Where I live','Fine in moderation','Muted'),
+  Q('t7','fr_time','If someone cancels last minute, you are...','Totally fine','Fine with a heads-up','Annoyed'),
+
+  Q('b1','fr_habits','Drinking when you hang out?','I do not drink','Sometimes (21+)','Often part of it (21+)'),
+  Q('b2','fr_habits','Smoking or vaping around you?','Not okay','Outside is fine','I do not mind'),
+  Q('b3','fr_habits','Your sleep schedule?','Early bird','Somewhere in between','Night owl'),
+  Q('b4','fr_habits','In a shared space you are...','Very tidy','Reasonably tidy','Relaxed about mess'),
+  Q('b5','fr_habits','Exercise with friends?','Yes, gym or running partner','Casual walks or games','Not my thing'),
+  Q('b6','fr_habits','Guests at your place?','Open door','With notice','Rarely'),
+  Q('b7','fr_habits','Splitting costs, you prefer...','Split evenly','Pay for what you had','Take turns treating'),
+
+  Q('p4','fr_trust','When a friend is struggling, you...','Show up in person','Check in by text','Give space until asked'),
+  Q('r2','fr_trust','If a friend upsets you, you...','Say so right away','Wait, then talk','Let it go'),
+  Q('r3','fr_trust','You want friends who...','Tell you hard truths','Are gentle about it','Mostly cheer you on'),
+  Q('r4','fr_trust','Keeping in touch over summer?','Calls and visits','Texts and memes','We pick up in August'),
+  Q('r5','fr_trust','Talking about personal things?','I open up fast','Once I trust you','I keep it light'),
+  Q('r6','fr_trust','Gossip is...','Never for me','Harmless sometimes','Part of the fun'),
+
+  Q('e1','fr_values','Where are you with faith?','Christian','Another faith','Spiritual or exploring','Not religious'),
+  Q('e2','fr_values','Faith in your friendships?','I want to share it','Nice but not needed','I would rather keep it separate'),
+  Q('e3','fr_values','Friends with different politics?','No problem','Fine if we stay respectful','Hard for me'),
+  Q('e4','fr_values','Volunteering together?','Sign me up','Occasionally','Probably not'),
+  Q('e5','fr_values','Friends from very different backgrounds?','I actively want that','Happy either way','I feel closest to similar people'),
+  Q('e6','fr_values','Church or worship with friends?','Weekly','Sometimes','Not for me'),
+
+  Q('k1','fr_school','Studying, you prefer...','Silent library session','Coffee shop and chatting','Alone, then meet up'),
+  Q('k2','fr_school','How much do grades drive your week?','A lot','A healthy amount','Not much'),
+  Q('k3','fr_school','Campus involvement?','Clubs and leadership','Greek life','A team or club sport','Low key'),
+  Q('k4','fr_school','Career talk with friends?','Love it','Sometimes','Please no'),
+  Q('k5','fr_school','Staying near Waco on breaks?','Usually here','Depends','Usually gone'),
+  Q('k6','fr_school','Trying a new club or event together?','Always','If a friend asks','Rarely'),
+
+  Q('z1','fr_fun','Pick a friend trip.','Camping','Beach','A big city','Road trip'),
+  Q('z2','fr_fun','Shared playlist?','Country','Pop or hip-hop','Worship','Indie or rock','A bit of everything'),
+  Q('z3','fr_fun','Movie night pick?','Comedy','Horror','Romance','Action','Documentary'),
+  Q('z4','fr_fun','Your humor is...','Dry','Goofy','Sarcastic','Wholesome'),
+  Q('z5','fr_fun','Late night food run?','Every time','Sometimes','I will be asleep'),
+  Q('z6','fr_fun','Competitive at game night?','Extremely','A little','Just here for snacks'),
+  Q('z7','fr_fun','Food adventurousness?','I will try anything','Somewhat','I have favorites'),
+);
+const DATING_CATEGORIES = CATEGORIES.slice();
+CATEGORIES.push(...FRIEND_CATEGORIES);
+for (const q of QUESTIONS) { q.friendly = q.cat.startsWith('fr_'); q.dating = !q.friendly; }
+const countsFor = (q, mode) => mode === 'friends' ? q.friendly : q.dating;
+const answeredFor = (answers, mode) => QUESTIONS.filter(q => countsFor(q, mode) && answers[q.id]).length;
+/* Only answers from these categories are ever shown to matches as "in common". */
+const SHAREABLE = ['social', 'fun', 'fr_time', 'fr_fun'];
+const MIN_ANSWERS = 30;
+if (typeof module !== 'undefined') module.exports = { CATEGORIES, QUESTIONS, SHAREABLE, MIN_ANSWERS, countsFor, answeredFor, DATING_CATEGORIES, FRIEND_CATEGORIES };
+</script>
+<script>
+/* Terms, privacy and safety text. Written to match what the app actually does.
+   Have someone qualified review it before launch, and bump the version in api.js and schema.sql when it changes. */
+window.BWM_PAGES = function (cfg) {
+  const who = cfg.operatorName || 'the students who run Bear With Me';
+  const contact = cfg.supportEmail ? `Email ${cfg.supportEmail}.` : 'A contact address has not been added yet.';
+  return {
+    terms: ['Terms of use', [
+      ['Who runs this', `Bear With Me is run by ${who}. It is not an official Baylor University service, and Baylor does not endorse or operate it.`],
+      ['Who can join', 'You must be 18 or older and control a @baylor.edu or @alumni.baylor.edu email address. One account per person.'],
+      ['What you agree to', 'Use your own recent photos and honest answers. Follow the community guidelines. Do not use the app to sell anything, collect information about people, or contact anyone who has not shown interest in you.'],
+      ['Your content', 'You keep ownership of what you upload. You allow us to store it and show it to other members as the app describes, until you delete it.'],
+      ['No background checks', 'We check only that you can open a Baylor inbox. We do not verify identity, photos or anything people say, and we do not run background checks. You are responsible for your own safety when you contact or meet someone.'],
+      ['Matches are not promises', 'Scores measure how quiz answers line up. They do not predict how a relationship or friendship will go.'],
+      ['Removal', 'Uploads are checked before they appear, some words and links are blocked, and several reports hide a profile until it is reviewed. We may hide or remove accounts that break these terms or put others at risk.'],
+      ['No warranty', 'The app is provided as is. It may be unavailable, change or shut down. To the extent the law allows, we are not liable for what members do or for losses from using the app.'],
+      ['Changes and contact', `If these terms change in a way that matters, you will be asked to agree again. ${contact}`]]],
+    privacy: ['Privacy notice', [
+      ['What we collect', 'Your Baylor email, first name, birthday, gender, who you want to meet, graduation date, optional major and text, photos, optional videos and voice note, quiz answers, contact handles, your choices about matches, blocks and reports, and the last day you used the app.'],
+      ['Sensitive information', 'Some of this can reveal sexual orientation, religious belief or political views. Answering those questions is optional, and you only need to answer enough of the quiz to reach the minimum.'],
+      ['What other members see', 'People you could match with see your first name, age, class year, photos and what you wrote or uploaded. A quiz answer is shown only if you add an explanation to it. Contact handles appear only when you are both interested. Your last name, birthday and email are not shown.'],
+      ['What moderators see', 'A moderator looks at your photos, videos, voice note and written text before others can see them, again when you change a file, and if someone reports you.'],
+      ['Who else can access it', 'The people who run the app can access stored data to operate it. The database, file storage, email sending and web hosting are provided by outside companies that process data for us.'],
+      ['What we do not do', 'We do not sell your information, show ads or use outside tracking tools. We count sign-ups, deletions, matches and daily use as totals with no names attached.'],
+      ['Your choices', 'You can edit or remove content, pause your profile, download your data or delete your account from Settings. Deleting removes your profile, files and answers. Safety reports, including the email addresses involved, and anonymous totals are kept. Copies may remain in backups for a limited time.'],
+      ['Questions or requests', contact]]],
+    safety: ['Safety tips', [
+      ['Meet in public', 'Choose a busy place for the first meeting and arrange your own ride.'],
+      ['Tell someone', 'Share who you are meeting, where and when with a friend you trust.'],
+      ['Check before you go', 'A matching score says nothing about whether someone is safe or is who they say. A short video call first can help.'],
+      ['Protect your details', 'Hold back your address, class schedule and money until you know someone well.'],
+      ['Trust your instincts', 'You can leave, stop replying or block someone at any time, without explaining.'],
+      ['Get help', 'In an emergency call 911. Baylor Police can be reached at 254-710-2222.']]],
+    guidelines: ['Community guidelines', [
+      ['Be yourself', 'Use your own recent photos and honest answers. One account per person, 18 or older.'],
+      ['Be respectful', 'No harassment, hate, threats or pressure. A "no" is final.'],
+      ['Keep it appropriate', 'No sexual or violent content in photos, videos, voice notes or text.'],
+      ['Keep it private', 'Do not screenshot, share or look up other people outside the app.'],
+      ['Report problems', 'Use Block or report on any profile. Accounts that break these rules can be removed.']]],
+  };
+};
+</script>
+<script>
+/* Two back ends with the same methods: Supabase (real) and an in-memory demo. */
+(function () {
+  const cfg = window.BWM_CONFIG || {};
+  const isSchoolEmail = e => /^[^@\s]+@(alumni\.)?baylor\.edu$/i.test(e);
+  const ageOf = d => { const b = new Date(d + 'T00:00:00'), n = new Date();
+    let a = n.getFullYear() - b.getFullYear();
+    if (n.getMonth() < b.getMonth() || (n.getMonth() === b.getMonth() && n.getDate() < b.getDate())) a--;
+    return a; };
+
+  const MIN_SCORE = 60;
+  const TERMS_VERSION = '2026-12'; // keep in step with terms_version() in schema.sql
+  const CLASSES = ['freshman', 'sophomore', 'junior', 'senior', 'grad', 'alumni'];
+  // Same rules as the database: the school year rolls over on August 1.
+  const schoolYear = (d = new Date()) => d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0);
+  const classOf = (p, today) => p.status !== 'undergrad' ? p.status
+    : ['senior', 'junior', 'sophomore', 'freshman'][Math.max(0, Math.min(3, p.grad_year + (p.grad_month > 8 ? 1 : 0) - schoolYear(today)))];
+  const gradOverdue = (p, today = new Date()) => p.status !== 'alumni' && today >= new Date(p.grad_year, p.grad_month, 1);
+  const gradYearFor = yearsAfterThisOne => schoolYear() + yearsAfterThisOne;
+
+  async function real() {
+    if (!window.supabase) await new Promise((ok, fail) => document.head.append(Object.assign(document.createElement('script'),
+      { src: 'vendor/supabase.js', onload: ok, onerror: () => fail(new Error('Could not load the app')) })));
+    const sb = window.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey);
+    const must = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
+    const uid = async () => (await sb.auth.getSession()).data.session?.user.id;
+    const bucket = () => sb.storage.from('photos');
+    const photoUrls = async id => {
+      const { data } = await bucket().createSignedUrls([0, 1, 2].map(i => `${id}/${i}.jpg`), 3600);
+      return [0, 1, 2].map(i => data?.[i]?.signedUrl || null);
+    };
+    const MEDIA = ['video0', 'video1', 'video2', 'voice'];
+    const media = () => sb.storage.from('media');
+    const mediaUrls = async id => {
+      const { data } = await media().createSignedUrls(MEDIA.map(k => `${id}/${k}`), 3600);
+      return Object.fromEntries(MEDIA.map((k, i) => [k, data?.[i]?.signedUrl || null]));
+    };
+    return {
+      demo: false,
+      sendCode: async email => must(await sb.auth.signInWithOtp({ email, options: { shouldCreateUser: true } })),
+      verify: async (email, token) => must(await sb.auth.verifyOtp({ email, token, type: 'email' })),
+      signOut: async () => { await sb.auth.signOut(); },
+      async load() {
+        const id = await uid();
+        if (!id) return null;
+        const email = (await sb.auth.getSession()).data.session.user.email;
+        const status = must(await sb.rpc('me_status'));
+        if (!status.removed) await sb.rpc('touch'); // counts today's visit; a failure here is harmless
+        if (status.removed) return { email, status, profile: null, answers: {}, photos: [null, null, null], media: {} };
+        const profile = must(await sb.from('profiles').select('*').eq('user_id', id).maybeSingle());
+        const rows = must(await sb.from('answers').select('*').eq('user_id', id));
+        const answers = Object.fromEntries(rows.map(r => [r.qid,
+          { answer: r.answer, acceptable: r.acceptable, weight: r.weight, dealbreaker: r.dealbreaker, friend_dealbreaker: r.friend_dealbreaker, note: r.note }]));
+        return { email, status, profile, answers, photos: await photoUrls(id), media: await mediaUrls(id) };
+      },
+      saveProfile: async p => must(await sb.rpc('save_profile', { p })),
+      saveAnswers: async a => must(await sb.rpc('save_answers', { a })),
+      async savePhoto(slot, blob) {
+        must(await bucket().upload(`${await uid()}/${slot}.jpg`, blob, { upsert: true, contentType: 'image/jpeg' }));
+      },
+      // Supabase may send one code to the new address and one to the current address.
+      changeEmail: async email => must(await sb.auth.updateUser({ email })),
+      confirmEmail: async (email, token) => must(await sb.auth.verifyOtp({ email, token, type: 'email_change' })),
+      async saveMedia(key, blob) {
+        must(await media().upload(`${await uid()}/${key}`, blob, { upsert: true, contentType: blob.type }));
+      },
+      removeMedia: async key => must(await media().remove([`${await uid()}/${key}`])),
+      note: async (target, text, mode) => must(await sb.rpc('set_note', { target, note: text, p_mode: mode })),
+      async matches(mode) {
+        const list = must(await sb.rpc('get_matches', { p_mode: mode }));
+        await Promise.all(list.map(async m => { m.photos = await photoUrls(m.id); m.media = await mediaUrls(m.id); }));
+        return list;
+      },
+      like: async (target, liked, mode) => must(await sb.rpc('set_like', { target, liked, p_mode: mode })),
+      block: async (target, reason, category) => must(await sb.rpc('block_user', { target, reason, category })),
+      acceptTerms: async () => must(await sb.rpc('accept_terms', { p_version: TERMS_VERSION })),
+      exportData: async () => must(await sb.rpc('export_my_data')),
+      communitySize: async mode => must(await sb.rpc('community_size', { p_mode: mode })),
+      async modQueue(open) {
+        const rows = must(await sb.rpc('mod_queue', { p_open: open }));
+        await Promise.all(rows.map(async r => { r.photos = await photoUrls(r.reported_id); r.media = await mediaUrls(r.reported_id); }));
+        return rows;
+      },
+      async modReviews() {
+        const rows = must(await sb.rpc('mod_reviews'));
+        await Promise.all(rows.map(async r => { r.photos = await photoUrls(r.id); r.media = await mediaUrls(r.id); }));
+        return rows;
+      },
+      review: async (target, approve, seen, reason) => must(await sb.rpc('mod_review', { target, approve, seen, reason })),
+      status: async () => must(await sb.rpc('me_status')),
+      stats: async () => must(await sb.rpc('admin_stats', { p_days: 30 })),
+      modAction: async (report, action) => must(await sb.rpc('mod_action', { report, action })),
+      onSignedOut: fn => sb.auth.onAuthStateChange(event => { if (event === 'SIGNED_OUT') setTimeout(fn, 0); }),
+      pass: async (target, mode) => must(await sb.rpc('set_pass', { target, p_mode: mode })),
+      restore: async target => must(await sb.rpc('restore_passes', { target: target || null })),
+      hidden: async () => must(await sb.rpc('hidden_people')),
+      unblock: async target => must(await sb.rpc('unblock', { target })),
+      async deleteAccount() {
+        const id = await uid();
+        must(await bucket().remove([0, 1, 2].map(i => `${id}/${i}.jpg`)));
+        must(await media().remove(MEDIA.map(k => `${id}/${k}`)));
+        must(await sb.rpc('delete_account'));
+        await sb.auth.signOut();
+      },
+    };
+  }
+
+  function demo() {
+    let me = null, signedIn = false, reports = null, waiting = null;
+    const liked = new Set(), blocked = new Set(), passed = new Set(), notes = {};
+    const fresh = () => ({ profile: null, answers: {}, photos: [null, null, null], media: {} });
+    // Abstract scenes stand in for photos, so no demo "person" has a face.
+    const art = (hue, i) => 'data:image/svg+xml,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="500" viewBox="0 0 400 500"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="hsl(${hue},60%,82%)"/><stop offset="1" stop-color="hsl(${hue + 45},55%,62%)"/></linearGradient></defs><rect width="400" height="500" fill="url(#g)"/><circle cx="${[290, 110, 200][i]}" cy="${[130, 150, 120][i]}" r="${[52, 40, 66][i]}" fill="#fff4e6" opacity=".85"/><path d="M0 ${360 - i * 25}Q110 ${270 + i * 30} 220 ${350 - i * 10}T400 ${320 + i * 15}V500H0Z" fill="hsl(${hue + 70},38%,45%)"/><path d="M0 430Q140 ${350 + i * 25} 260 420T400 400V500H0Z" fill="hsl(${hue + 90},40%,27%)"/><text x="200" y="478" font-size="17" text-anchor="middle" font-family="sans-serif" fill="#fff" opacity=".85">Demo photo</text></svg>`);
+    const people = [['Avery','woman'],['Jordan','man'],['Riley','woman'],['Caleb','man'],['Sam','nonbinary'],['Grace','woman'],['Micah','man'],['Harper','woman'],['Luke','man'],['Quinn','nonbinary']]
+      .map(([name, gender], n) => {
+        let s = n * 7919 + 17;
+        const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+        const answers = Object.fromEntries(QUESTIONS.map(q => {
+          const a = Math.floor(rnd() * rnd() * q.options.length);
+          return [q.id, { answer: a, acceptable: [...new Set([a, 0])], weight: [1, 3, 3, 8][Math.floor(rnd() * 4)] }];
+        }));
+        return { id: 'demo' + n, first_name: name, gender, age: 19 + (n % 6), class: ['sophomore','junior','senior','junior','senior','sophomore','grad','freshman','alumni','senior'][n],
+          major: ['Biology','Business','Nursing','Film','Engineering'][n % 5], bio: 'Made-up demo profile.', note: 'Sample text: I am happiest outdoors and always up for trying a new coffee spot.',
+          explanations: [['u1', 'Sample explanation: it is easy to really talk that way.'], ['s1', 'Sample explanation: I like knowing everyone at the table.']]
+            .map(([qid, note]) => ({ qid, note, answer: answers[qid].answer })),
+          contact: { instagram: 'demo_' + name.toLowerCase() }, answers, photos: [0, 1, 2].map(i => art((n * 47 + 190) % 360, i)) };
+      });
+    const sat = (mine, theirs) => {
+      let got = 0, all = 0;
+      for (const [q, x] of Object.entries(mine)) {
+        const y = theirs[q]; if (!y) continue;
+        all += x.weight; if (x.acceptable.includes(y.answer)) got += x.weight;
+      }
+      return all ? got / all : 0.5;
+    };
+    // Same formula as the database: sqrt(yours * theirs) - 1/shared.
+    const math = (mine, other) => {
+      const theirs = Object.fromEntries(Object.entries(other).filter(([id]) => id in mine));
+      const shared = Object.keys(theirs).length, y = sat(mine, theirs), t = sat(theirs, mine);
+      return { yours: Math.round(100 * y), theirs: Math.round(100 * t), shared,
+        score: shared ? Math.round(100 * Math.max(0, Math.sqrt(y * t) - 1 / shared)) : 0 };
+    };
+    return {
+      demo: true,
+      // Demo only: skip setup so the matches screen can be previewed right away.
+      async sample() {
+        signedIn = true;
+        me = { email: 'demo_student1@baylor.edu', status: { terms: true, removed: false, held: false, moderator: true, admin: true, review: 'approved', review_reason: '' }, profile: { first_name: 'Taylor', birthdate: '2004-03-10', gender: 'woman', seeking: ['man', 'woman', 'nonbinary'],
+            age_min: 18, age_max: 26, status: 'undergrad', grad_month: 5, grad_year: gradYearFor(1), seek_classes: [...CLASSES],
+            major: 'Communications', show_major: false, modes: ['date', 'friends'], friend_seeking: ['man', 'woman', 'nonbinary'],
+            friend_classes: [...CLASSES], friend_age_min: 18, friend_age_max: 30, bio: '', note: '', instagram: 'demo_taylor', snapchat: '', phone: '', paused: false },
+          answers: Object.fromEntries(QUESTIONS.map(q => [q.id, { answer: 0, acceptable: [0, 1], weight: 3, dealbreaker: false, friend_dealbreaker: false }])),
+          photos: [0, 1, 2].map(i => art(330, i)), media: {} };
+      },
+      sendCode: async () => {},
+      async acceptTerms() { me.status.terms = true; },
+      exportData: async () => ({ exported_at: new Date().toISOString(), email: me.email, profile: me.profile, answers: me.answers, note: 'Demo data' }),
+      communitySize: async () => null,
+      onSignedOut() {},
+      async modReviews() {
+        waiting ||= [people[2], people[4]].map(o => ({ id: o.id, name: o.first_name, age: o.age, bio: o.bio, note: o.note, explanations: [], photos: o.photos, media: {}, submitted_at: new Date().toISOString() }));
+        return waiting;
+      },
+      async review(id) { waiting = waiting.filter(x => x.id !== id); },
+      status: async () => me.status,
+      // Made-up numbers so the dashboard can be previewed.
+      async stats() {
+        const daily = Array.from({ length: 30 }, (_, i) => {
+          const d = new Date(); d.setDate(d.getDate() - 29 + i);
+          return { day: d.toLocaleDateString('en-CA'), signups: 3 + (i * 7) % 11, deleted: i % 9 === 4 ? 1 : 0, matches: (i * 5) % 7, active: 40 + i * 3 + (i * 13) % 17, reports: i % 12 === 6 ? 1 : 0 };
+        });
+        return { accounts: 212, unverified: 9, signups_ever: 221, deleted_ever: 9, profiles: 198, ready_date: 131, ready_friends: 104, paused: 6,
+          active_today: 118, active_7: 164, active_30: 201, matches_ever: 87, reports_total: 3, reports_open: 1, reports_by_category: { inappropriate: 2, fake: 1 },
+          held: 0, banned: 1, photo_bytes: 92e6, media_bytes: 310e6, files: 702, database_bytes: 41e6, daily };
+      },
+      // A made-up report, so the moderation screen can be previewed.
+      async modQueue(open) {
+        reports ||= [{ id: 1, category: 'inappropriate', details: 'Sample report: the profile text is rude.', status: 'open', urgent: false, created_at: new Date().toISOString(),
+          reported_id: people[1].id, name: people[1].first_name, bio: people[1].bio, note: people[1].note, explanations: [], reporters: 1, photos: people[1].photos, media: {} }];
+        return reports.filter(r => (r.status === 'open') === open);
+      },
+      async modAction(id, action) { reports.find(r => r.id === id).status = { dismiss: 'dismissed', hold: 'held', ban: 'banned', restore: 'dismissed' }[action]; },
+      async verify(email, token) { if (!/^\d{6}$/.test(token)) throw new Error('Demo mode: type any 6 digits'); signedIn = true; me = me || { ...fresh(), status: { terms: false, removed: false, held: false, moderator: false, review: 'approved' } }; me.email = email; },
+      async changeEmail(email) { this.pending = email; },
+      async confirmEmail(email, token) { if (!/^\d{6}$/.test(token)) throw new Error('Demo mode: type any 6 digits'); me.email = this.pending; },
+      signOut: async () => { signedIn = false; },
+      load: async () => signedIn ? structuredClone(me) : null,
+      async saveProfile(p) { if (ageOf(p.birthdate) < 18) throw new Error('You must be 18 or older'); me.profile = p; },
+      saveAnswers: async a => { me.answers = structuredClone(a); },
+      async savePhoto(slot, blob) { me.photos[slot] = URL.createObjectURL(blob); },
+      async saveMedia(key, blob) { me.media[key] = URL.createObjectURL(blob); },
+      async removeMedia(key) { delete me.media[key]; },
+      async note(id, text, mode) { notes[mode + id] = text.trim(); },
+      async matches(mode) {
+        const p = me.profile, friends = mode === 'friends';
+        // Only the questions that count for this mode.
+        const a = Object.fromEntries(Object.entries(me.answers).filter(([id]) => QUESTIONS.some(q => q.id === id && countsFor(q, mode))));
+        if (!p || p.paused || !p.modes.includes(mode) || me.photos.filter(Boolean).length < 3 || Object.keys(a).length < MIN_ANSWERS) return [];
+        const want = friends ? { genders: p.friend_seeking, classes: p.friend_classes, min: p.friend_age_min, max: p.friend_age_max }
+          : { genders: p.seeking, classes: p.seek_classes, min: p.age_min, max: p.age_max };
+        const breaker = friends ? 'friend_dealbreaker' : 'dealbreaker';
+        const myAge = ageOf(p.birthdate);
+        if (gradOverdue(p)) return [];
+        return people.filter(o => !blocked.has(o.id) && (!passed.has(mode + o.id) || liked.has(mode + o.id)) && want.genders.includes(o.gender) && want.classes.includes(o.class)
+            && o.age >= want.min && o.age <= want.max && Math.abs(o.age - myAge) <= 15
+            && Object.entries(a).every(([q, x]) => !x[breaker] || x.acceptable.includes(o.answers[q]?.answer)))
+          .map(o => {
+            const key = mode + o.id, mutual = liked.has(key) && Number(o.id.slice(4)) % 2 === 0;
+            const fits = {};
+            for (const q of QUESTIONS) {
+              const x = a[q.id], y = o.answers[q.id];
+              if (x && y && countsFor(q, mode)) (fits[q.cat] ||= []).push((x.acceptable.includes(y.answer) + y.acceptable.includes(x.answer)) / 2);
+            }
+            const strengths = Object.entries(fits).filter(([, v]) => v.length >= 3).map(([c, v]) => [c, v.reduce((n, f) => n + f, 0) / v.length])
+              .filter(([, f]) => f >= 0.7).sort((x, y) => y[1] - x[1]).slice(0, 3).map(([c]) => c);
+            return { strengths, id: o.id, first_name: o.first_name, age: o.age, class: o.class, major: o.major, bio: o.bio,
+              note: o.note, explanations: o.explanations.filter(x => countsFor(QUESTIONS.find(q => q.id === x.qid), mode)), media: {}, my_note: liked.has(key) ? notes[key] || '' : '',
+              their_note: mutual ? (friends ? 'Sample note: we should get a study group going!' : 'Sample note: so glad we matched. Coffee this week?') : null,
+              photos: o.photos, liked: liked.has(key), mutual, contact: mutual ? o.contact : null,
+              ...math(a, o.answers),
+              common: QUESTIONS.filter(q => SHAREABLE.includes(q.cat) && countsFor(q, mode) && a[q.id]?.answer === o.answers[q.id].answer).slice(0, 4).map(q => q.id) };
+          }).filter(x => x.mutual || x.score >= MIN_SCORE).sort((x, y) => y.mutual - x.mutual || y.liked - x.liked || y.score - x.score).slice(0, 12);
+      },
+      like: async (id, on, mode) => { on ? liked.add(mode + id) : liked.delete(mode + id); },
+      block: async id => { blocked.add(id); liked.delete('date' + id); liked.delete('friends' + id); },
+      async pass(id, mode) { liked.delete(mode + id); passed.add(mode + id); },
+      async restore(id) { if (!id) return passed.clear(); passed.delete('date' + id); passed.delete('friends' + id); },
+      async hidden() {
+        const name = id => people.find(o => o.id === id)?.first_name;
+        return { blocked: [...blocked].map(id => ({ id, name: name(id) })),
+          passed: [...passed].map(k => { const mode = k.startsWith('date') ? 'date' : 'friends', id = k.slice(mode.length); return { id, mode, name: name(id) }; })
+            .filter(x => !blocked.has(x.id)) };
+      },
+      async unblock(id) { blocked.delete(id); },
+      deleteAccount: async () => { me = null; signedIn = false; liked.clear(); blocked.clear(); passed.clear(); },
+    };
+  }
+
+  window.BWM = { MIN_SCORE, TERMS_VERSION, isSchoolEmail, ageOf, classOf, gradOverdue, CLASSES, connect: async () => (cfg.supabaseUrl && cfg.supabaseKey) ? real() : demo() };
+})();
+</script>
+<script>
+/* Photo cropper, media checks, and the in-app camera and recorder. */
+(function () {
+  const OUT_W = 900, OUT_H = 1200; // every photo frame in the app is 3:4
+
+  // Lets the person drag and zoom a photo inside the exact frame others will see.
+  function cropPhoto(file) {
+    return createImageBitmap(file, { imageOrientation: 'from-image' })
+      .catch(() => { throw new Error('That photo could not be read. Try a JPG or PNG.'); })
+      .then(img => new Promise(resolve => {
+        const canvas = Object.assign(document.createElement('canvas'), { width: OUT_W, height: OUT_H, tabIndex: 0 });
+        canvas.setAttribute('aria-label', 'Photo position. Drag, or use the arrow keys.');
+        const ctx = canvas.getContext('2d');
+        const cover = Math.max(OUT_W / img.width, OUT_H / img.height);
+        const whole = Math.min(OUT_W / img.width, OUT_H / img.height);
+        let scale = cover, x = 0, y = 0;
+        const limit = (v, size, frame) => { const m = Math.abs(size * scale - frame) / 2; return Math.max(-m, Math.min(m, v)); };
+        const draw = () => {
+          x = limit(x, img.width, OUT_W); y = limit(y, img.height, OUT_H);
+          ctx.fillStyle = '#24123a'; ctx.fillRect(0, 0, OUT_W, OUT_H);
+          ctx.drawImage(img, (OUT_W - img.width * scale) / 2 + x, (OUT_H - img.height * scale) / 2 + y, img.width * scale, img.height * scale);
+        };
+        const overlay = document.createElement('div');
+        overlay.className = 'overlay';
+        overlay.innerHTML = '<div class="crop" role="dialog" aria-modal="true" aria-label="Position your photo"><h3>Position your photo</h3><p class="mute">Drag to move. What you see in the frame is exactly what matches see.</p><div class="stage"></div><label>Zoom<input type="range" min="0" max="100" step="1"></label><div class="row"><button type="button" class="ghost" data-a="whole">Show whole photo</button><button type="button" class="ghost" data-a="fill">Fill frame</button></div><div class="row end"><button type="button" class="link" data-a="cancel">Cancel</button><button type="button" data-a="save">Use this photo</button></div></div>';
+        overlay.querySelector('.stage').append(canvas);
+        const slider = overlay.querySelector('input');
+        const max = cover * 4;
+        const sync = () => { slider.value = Math.round(100 * Math.log(scale / whole) / Math.log(max / whole)); };
+        const zoom = next => { const s = Math.max(whole, Math.min(max, next)); x *= s / scale; y *= s / scale; scale = s; draw(); sync(); };
+        slider.oninput = () => zoom(whole * Math.pow(max / whole, slider.value / 100));
+        const points = new Map();
+        const spread = () => { const [a, b] = [...points.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+        canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); points.set(e.pointerId, { x: e.clientX, y: e.clientY }); };
+        canvas.onpointermove = e => {
+          const last = points.get(e.pointerId); if (!last) return;
+          const before = points.size === 2 ? spread() : 0;
+          points.set(e.pointerId, { x: e.clientX, y: e.clientY });
+          if (before) return zoom(scale * spread() / before);
+          const k = OUT_W / canvas.clientWidth;
+          x += (e.clientX - last.x) * k; y += (e.clientY - last.y) * k; draw();
+        };
+        canvas.onpointerup = canvas.onpointercancel = e => points.delete(e.pointerId);
+        canvas.onwheel = e => { e.preventDefault(); zoom(scale * (e.deltaY < 0 ? 1.06 : 0.94)); };
+        const close = blob => { overlay.remove(); resolve(blob); };
+        overlay.onkeydown = e => {
+          if (e.key === 'Escape') return close(null);
+          if (e.target !== canvas) return;
+          const move = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -30], ArrowDown: [0, 30] }[e.key];
+          if (move) { e.preventDefault(); x += move[0]; y += move[1]; draw(); }
+        };
+        overlay.onclick = e => {
+          const a = e.target.dataset.a;
+          if (a === 'cancel') close(null);
+          if (a === 'whole') { x = y = 0; zoom(whole); }
+          if (a === 'fill') { x = y = 0; zoom(cover); }
+          if (a === 'save') canvas.toBlob(close, 'image/jpeg', 0.86); // re-encoding drops location metadata
+        };
+        document.body.append(overlay);
+        draw(); sync(); canvas.focus();
+      }));
+  }
+
+  // Phone videos can carry GPS coordinates. Blank the metadata boxes in MP4/MOV/M4A files
+  // without moving anything else, so the file still plays.
+  async function stripLocation(blob) {
+    const bytes = new Uint8Array(await blob.arrayBuffer());
+    const view = new DataView(bytes.buffer);
+    const name = i => String.fromCharCode(bytes[i], bytes[i + 1], bytes[i + 2], bytes[i + 3]);
+    if (bytes.length < 12) return blob;
+    if (!['ftyp', 'moov', 'mdat', 'wide', 'free'].includes(name(4))) return blob; // not an MP4-family file
+    const walk = (start, end) => {
+      for (let i = start; i + 8 <= end;) {
+        let size = view.getUint32(i), head = 8;
+        if (size === 1) { size = Number(view.getBigUint64(i + 8)); head = 16; }
+        if (size === 0) size = end - i;
+        if (size < head || i + size > end) return;
+        const type = name(i + 4);
+        if (['udta', 'meta', 'uuid'].includes(type)) {
+          bytes.set([0x66, 0x72, 0x65, 0x65], i + 4); // rename to "free"
+          bytes.fill(0, i + head, i + size);
+        } else if (['moov', 'trak', 'mdia'].includes(type)) walk(i + head, i + size);
+        i += size;
+      }
+    };
+    walk(0, bytes.length);
+    return new Blob([bytes], { type: blob.type });
+  }
+
+  const lengthOf = (blob, tag) => new Promise((resolve, reject) => {
+    const el = document.createElement(tag), url = URL.createObjectURL(blob);
+    const end = (fn, v) => { URL.revokeObjectURL(url); fn(v); };
+    el.preload = 'metadata';
+    el.onloadedmetadata = () => end(resolve, el.duration);
+    el.onerror = () => end(reject, new Error('This browser cannot play that file. Try an MP4 video or an M4A or MP3 clip.'));
+    el.src = url;
+  });
+
+  // Checks size and length, removes metadata, and returns the file ready to upload.
+  async function prepare(file, kind) {
+    const video = kind === 'video';
+    const type = file.type.split(';')[0];
+    if (!type.startsWith(video ? 'video/' : 'audio/')) throw new Error(video ? 'Choose a video file' : 'Choose an audio file');
+    const mb = video ? 25 : 5, secs = video ? 30 : 60;
+    if (file.size > mb * 1048576) throw new Error(`That file is over ${mb} MB. Trim it or record a shorter one.`);
+    const d = await lengthOf(file, video ? 'video' : 'audio');
+    if (Number.isFinite(d) && d > secs + 1) throw new Error(`Keep it to ${secs} seconds or less. This one is ${Math.round(d)} seconds.`);
+    return stripLocation(new Blob([file], { type }));
+  }
+
+  const LIMIT = { video: 30, audio: 60 };
+  const clock = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  const el = (tag, cls, text) => Object.assign(document.createElement(tag), cls ? { className: cls } : {}, text ? { textContent: text } : {});
+  const button = (label, cls, onclick) => Object.assign(el('button', cls, label), { type: 'button', onclick });
+  const pickType = list => list.find(t => window.MediaRecorder?.isTypeSupported(t)) || '';
+  let closeOpen = null; // closes whichever camera or recorder is on screen
+
+  function problem(err, kind) {
+    const device = kind === 'audio' ? 'microphone' : 'camera';
+    if (err?.name === 'NotAllowedError' || err?.name === 'SecurityError')
+      return `The ${device} is blocked. Allow it in your browser's site settings, or upload a file instead.`;
+    if (err?.name === 'NotFoundError') return `No ${device} was found. You can upload a file instead.`;
+    if (err?.name === 'NotReadableError') return `Another app is using the ${device}. Close it and try again.`;
+    return `The ${device} is not available here. You can upload a file instead.`;
+  }
+
+  // Takes a photo, or records a video or voice note, inside the app. Resolves to a file, or null if closed.
+  function studio(kind) {
+    closeOpen?.();
+    return new Promise(resolve => {
+      const title = { photo: 'Take a photo', video: 'Record a video', audio: 'Record a voice note' }[kind];
+      const max = LIMIT[kind];
+      let stream, recorder, audio, frame, ticking, result, url, facing = 'user', done = false, busy = false;
+
+      const overlay = el('div', 'overlay'), box = el('div', 'crop studio');
+      box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true'); box.setAttribute('aria-label', title);
+      const view = el('div', 'viewfinder');
+      const meter = el('canvas', 'levels'); meter.width = 600; meter.height = 96; meter.setAttribute('aria-hidden', 'true');
+      const heard = el('p', 'mute heard'); heard.setAttribute('role', 'status');
+      const time = el('p', 'timecode'); time.setAttribute('role', 'timer');
+      const track = el('div', 'progress'), bar = el('i'); track.append(bar);
+      const message = el('p', 'warn'); message.setAttribute('role', 'alert');
+      const controls = el('div', 'row center');
+      const cancel = button('Cancel', 'link', () => close(null));
+      box.append(el('h3', '', title), view, meter, heard, time, track, message, controls, cancel);
+      overlay.append(box);
+
+      const setTime = used => {
+        if (!max) return;
+        const left = Math.max(0, max - used);
+        time.textContent = `${clock(used)} of ${clock(max)}, ${Math.ceil(left)} seconds left`;
+        bar.style.width = `${100 * used / max}%`;
+        time.classList.toggle('ending', used > 0 && left <= 10);
+      };
+
+      function stopStream() {
+        cancelAnimationFrame(frame); clearInterval(ticking);
+        stream?.getTracks().forEach(t => t.stop()); stream = null;
+        audio?.close().catch(() => {}); audio = null;
+      }
+      function close(value) {
+        if (done) return;
+        done = true; closeOpen = null;
+        if (recorder) { recorder.onstop = null; if (recorder.state !== 'inactive') recorder.stop(); }
+        stopStream(); if (url) URL.revokeObjectURL(url);
+        document.removeEventListener('visibilitychange', hidden);
+        overlay.remove(); resolve(value);
+      }
+      const hidden = () => { if (document.hidden && recorder?.state === 'recording') recorder.stop(); };
+      document.addEventListener('visibilitychange', hidden);
+      closeOpen = () => close(null);
+      overlay.onkeydown = e => {
+        if (e.key === 'Escape') return close(null);
+        if (e.key !== 'Tab') return;
+        const f = [...box.querySelectorAll('button:not(:disabled)')], i = f.indexOf(document.activeElement);
+        e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length]?.focus();
+      };
+
+      // Scrolling bars that rise with the sound coming in, so people can see they are being heard.
+      function listen() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx || !stream.getAudioTracks().length) return;
+        audio = new Ctx(); audio.resume?.();
+        const analyser = audio.createAnalyser(); analyser.fftSize = 1024;
+        audio.createMediaStreamSource(stream).connect(analyser);
+        const samples = new Uint8Array(analyser.fftSize), history = Array(60).fill(0), g = meter.getContext('2d');
+        let lastSound = performance.now(), lastPush = 0;
+        const draw = now => {
+          frame = requestAnimationFrame(draw);
+          if (now - lastPush < 60) return;
+          lastPush = now;
+          analyser.getByteTimeDomainData(samples);
+          const level = Math.min(1, Math.sqrt(samples.reduce((n, v) => n + ((v - 128) / 128) ** 2, 0) / samples.length) * 4);
+          history.push(level); history.shift();
+          if (level > 0.04) lastSound = now;
+          meter.dataset.level = level.toFixed(2);
+          g.clearRect(0, 0, meter.width, meter.height);
+          g.fillStyle = recorder?.state === 'recording' ? '#a8295f' : '#8a6fc4';
+          history.forEach((v, i) => { const height = Math.max(4, v * meter.height); g.fillRect(i * 10 + 2, (meter.height - height) / 2, 6, height); });
+          const silent = now - lastSound > 2500;
+          const text = silent ? 'We cannot hear anything. Speak up or check your microphone.' : 'Your microphone is picking up sound.';
+          if (heard.textContent !== text) { heard.textContent = text; heard.classList.toggle('silent', silent); }
+        };
+        frame = requestAnimationFrame(draw);
+      }
+
+      async function live() {
+        stopStream(); result = null; recorder = null; busy = false;
+        if (url) { URL.revokeObjectURL(url); url = null; }
+        message.textContent = ''; view.replaceChildren(); controls.replaceChildren(); heard.textContent = '';
+        meter.hidden = heard.hidden = kind === 'photo';
+        time.hidden = track.hidden = kind === 'photo';
+        view.hidden = kind === 'audio';
+        setTime(0);
+        try {
+          if (!navigator.mediaDevices?.getUserMedia) throw new Error('unsupported');
+          const next = await navigator.mediaDevices.getUserMedia({
+            video: kind === 'audio' ? false : { facingMode: facing, width: { ideal: kind === 'photo' ? 1440 : 720 }, height: { ideal: kind === 'photo' ? 1920 : 960 } },
+            audio: kind !== 'photo' });
+          if (done) return next.getTracks().forEach(t => t.stop());
+          stream = next;
+        } catch (e) {
+          meter.hidden = heard.hidden = time.hidden = track.hidden = view.hidden = true;
+          message.textContent = problem(e, kind);
+          controls.append(button('Try again', 'ghost', live));
+          return;
+        }
+        let preview;
+        if (kind !== 'audio') {
+          preview = el('video', facing === 'user' ? 'mirror' : '');
+          Object.assign(preview, { muted: true, autoplay: true, playsInline: true, srcObject: stream });
+          view.append(preview); preview.play().catch(() => {});
+        }
+        if (kind !== 'photo') listen();
+        const flip = button('Switch camera', 'ghost', () => { facing = facing === 'user' ? 'environment' : 'user'; live(); });
+        if (kind !== 'audio') navigator.mediaDevices.enumerateDevices().then(d => { if (d.filter(x => x.kind === 'videoinput').length > 1 && !busy) controls.prepend(flip); });
+
+        if (kind === 'photo') {
+          const snap = () => {
+            if (!preview.videoWidth) { busy = false; message.textContent = 'The camera is still starting. Try again in a moment.'; return; }
+            const c = el('canvas'); c.width = preview.videoWidth; c.height = preview.videoHeight;
+            c.getContext('2d').drawImage(preview, 0, 0);
+            c.toBlob(blob => close(blob), 'image/jpeg', 0.92);
+          };
+          const shoot = button('Take photo', '', () => { if (!busy) { busy = true; snap(); } });
+          const timed = button('3 second timer', 'ghost', () => {
+            if (busy) return; busy = true; shoot.disabled = timed.disabled = true;
+            const count = el('span', 'countdown', '3'); view.append(count);
+            let n = 3;
+            ticking = setInterval(() => { if (--n) count.textContent = n; else { clearInterval(ticking); count.remove(); snap(); shoot.disabled = timed.disabled = false; } }, 1000);
+          });
+          controls.append(timed, shoot); shoot.focus();
+          return;
+        }
+        const start = button('Start recording', 'record', () => {
+          if (recorder) return;
+          busy = true; flip.remove();
+          const type = pickType(kind === 'video' ? ['video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'] : ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm']);
+          const parts = [];
+          try { recorder = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: 2000000, audioBitsPerSecond: 96000 }); }
+          catch { message.textContent = 'This browser cannot record. You can upload a file instead.'; return; }
+          recorder.ondataavailable = e => parts.push(e.data);
+          recorder.onstop = () => review(new Blob(parts, { type: (recorder.mimeType || type).split(';')[0] }));
+          recorder.start(500);
+          const began = performance.now();
+          ticking = setInterval(() => {
+            const used = (performance.now() - began) / 1000;
+            setTime(Math.min(max, used));
+            if (used >= max && recorder.state === 'recording') recorder.stop();
+          }, 200);
+          const stop = button('Stop', 'record on', () => recorder.state === 'recording' && recorder.stop());
+          controls.replaceChildren(stop); stop.focus();
+        });
+        controls.append(start); start.focus();
+      }
+
+      function review(blob) {
+        if (done) return;
+        const length = time.textContent.split(' of ')[0];
+        stopStream(); result = blob; url = URL.createObjectURL(blob);
+        meter.hidden = heard.hidden = track.hidden = true;
+        time.classList.remove('ending'); time.textContent = `Recorded ${length}. Play it back before you save it.`;
+        const player = el(kind === 'video' ? 'video' : 'audio');
+        Object.assign(player, { controls: true, playsInline: true, src: url });
+        view.hidden = false; view.classList.toggle('flat', kind === 'audio'); view.replaceChildren(player);
+        const use = button(kind === 'video' ? 'Use this video' : 'Use this recording', '', () => close(result));
+        controls.replaceChildren(button('Retake', 'ghost', () => { view.classList.remove('flat'); live(); }), use);
+        use.focus();
+      }
+
+      document.body.append(overlay);
+      cancel.focus();
+      live();
+    });
+  }
+
+  window.Media = { cropPhoto, prepare, studio, closeStudio: () => closeOpen?.(), stripLocation };
+})();
+</script>
+<script>
+(async function () {
+  const root = document.getElementById('app');
+  // All user text goes in as text nodes, never as HTML.
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(props || {})) {
+      if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (v !== false && v != null) k in el && k !== 'list' ? (el[k] = v) : el.setAttribute(k, v);
+    }
+    el.append(...kids.flat().filter(k => k != null && k !== false));
+    return el;
+  }
+  let toastTimer;
+  const toast = msg => { const t = document.getElementById('toast'); t.textContent = msg;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.textContent = '', 4500); };
+  // Runs an action once at a time: the triggering button is disabled until it finishes.
+  const guard = fn => async (...args) => {
+    const ev = args[0], btn = ev?.submitter || (ev?.currentTarget?.tagName === 'BUTTON' ? ev.currentTarget : null);
+    if (btn) { if (btn.disabled) return; btn.disabled = true; }
+    try { await fn(...args); } catch (e) { toast(friendly_(e)); }
+    finally { if (btn) btn.disabled = false; }
+  };
+
+  // Turns network and server errors into something a person can act on.
+  function friendly_(e) {
+    const m = e?.message || '';
+    if (/failed to fetch|networkerror|load failed/i.test(m)) return 'No connection. Check your internet and try again.';
+    if (/rate limit|too many requests|you can only request this/i.test(m)) return 'Too many tries. Wait a minute, then try again.';
+    if (/token has expired|otp|invalid.*token/i.test(m)) return 'That code is wrong or has expired.';
+    if (/permission denied|does not exist|schema cache/i.test(m)) return 'The app is not set up correctly. Please tell the people who run it.';
+    return m || 'Something went wrong';
+  }
+  const cfg = window.BWM_CONFIG || {};
+  const PAGES = window.BWM_PAGES(cfg);
+
+  let api, state, tab = 'matches', draft = {}, dirty = false, formDirty = false;
+  root.replaceChildren(h('div', { class: 'splash', role: 'status' }, h('span', { class: 'spinner' }), 'Loading Bear With Me'));
+  const offline = h('div', { class: 'offline', role: 'alert', hidden: navigator.onLine }, 'You are offline. Changes will not save until you reconnect.');
+  document.body.prepend(offline);
+  addEventListener('online', () => { offline.hidden = true; if (dirty) flush().catch(e => toast(friendly_(e))); });
+  addEventListener('offline', () => { offline.hidden = false; });
+
+  function brand() {
+    const el = h('span', { class: 'brand' });
+    el.innerHTML = '<svg viewBox="0 0 30 28" aria-hidden="true"><path d="M1 27V11a9 9 0 0 1 18 0v16z" fill="#c8447c"/><path d="M11 27V15a9 9 0 0 1 18 0v12z" fill="#b9a0ee" opacity=".85"/></svg>';
+    el.append('Bear With Me');
+    return el;
+  }
+  const banner = () => api.demo && h('div', { class: 'demo' }, 'Demo preview. People are made up and nothing is saved or sent.');
+  const footer = () => h('footer', { class: 'mute' },
+    h('p', {}, 'A student-created matchmaking app. A Baylor email is required to join. Not an official Baylor University app.'),
+    h('p', { class: 'links' }, ['terms', 'privacy', 'safety', 'guidelines'].map(k =>
+      h('button', { type: 'button', class: 'link', onclick: () => readPage(k) }, PAGES[k][0]))));
+  const sections_ = list_ => h('div', { class: 'panel stack prose' }, list_.map(([heading, body]) => h('div', {}, h('h3', {}, heading), h('p', {}, body))));
+  // Opens a policy over the current screen, so nothing typed is lost.
+  function readPage(key) {
+    const before = document.activeElement;
+    const close = () => { sheet.remove(); before?.focus?.(); };
+    const back = h('button', { type: 'button', class: 'ghost small', onclick: close }, 'Close');
+    const sheet = h('div', { class: 'sheet', role: 'dialog', 'aria-modal': 'true', 'aria-label': PAGES[key][0], onkeydown: e => { if (e.key === 'Escape') close(); } },
+      h('div', { class: 'wrap narrow stack' }, h('div', { class: 'actions' }, h('h2', {}, PAGES[key][0]), back), sections_(PAGES[key][1])));
+    document.body.append(sheet); back.focus();
+  }
+  const show = (...nodes) => { Media.closeStudio(); formDirty = false; root.replaceChildren(...nodes.flat().filter(Boolean)); window.scrollTo(0, 0); };
+  // Signed-in layout: top bar, page content, footer.
+  const shell = (tabs, narrow, ...nodes) => show(banner(),
+    h('header', { class: 'bar' }, h('div', { class: 'wrap' }, brand(), tabs ? nav() : h('span', { class: 'tag' }, 'Student-created'))),
+    h('main', { class: 'wrap' + (narrow ? ' narrow' : '') }, ...nodes), footer());
+  const stepper = step => h('ol', { class: 'stepper' }, ['Profile', '3 photos', `Quiz: ${MIN_ANSWERS} answers minimum each`].map((t, i) =>
+    h('li', { class: i < step ? 'done' : i === step ? 'on' : '' }, t)));
+  const photoCount = () => state.photos.filter(Boolean).length;
+  const answered = mode => answeredFor(draft, mode);
+  const MODE_NAMES = { date: 'Romance', friends: 'Friends' };
+  const myModes = () => state.profile?.modes || ['date'];
+  const unlocked = () => myModes().some(m => answered(m) >= MIN_ANSWERS);
+  let mode = 'date'; // which kind of match is on screen
+  let quizMode = 'date'; // which quiz is open
+  const pages = { date: 0, friends: 0 };
+
+  async function refresh() {
+    state = await api.load();
+    if (!state) return signIn();
+    if (state.status.removed) return removedScreen();
+    if (!state.status.terms) return termsScreen();
+    draft = structuredClone(state.answers); dirty = false;
+    if (!state.profile) return intent ? profileScreen() : chooser();
+    if (BWM.gradOverdue(state.profile)) return graduationCheck();
+    if (photoCount() < 3) return photoScreen();
+    if (!myModes().includes(mode)) mode = myModes()[0];
+    quizMode = myModes().find(m => answered(m) < MIN_ANSWERS) || mode;
+    if (!unlocked()) { tab = 'quiz'; mode = quizMode; }
+    return render();
+  }
+
+  const hero = panel => h('div', { class: 'hero' }, h('div', { class: 'wrap' },
+    h('div', { class: 'top' }, brand(), h('span', { class: 'tag' }, 'Student-created')),
+    h('div', { class: 'split' }, h('div', {}, panel),
+      h('div', { class: 'arches', 'aria-hidden': 'true' }, h('i'), h('i'),
+        h('div', { class: 'bubble a' }, h('b', {}, 'Ideal Friday night?'), 'Small group hangout'),
+        h('div', { class: 'bubble b' }, h('b', {}, 'Dream date?'), 'Coffee and a long walk'),
+        h('div', { class: 'bubble c' }, h('b', {}, 'You both said yes'), 'Now say hello')))));
+
+  function signIn() {
+    const email = h('input', { type: 'email', id: 'email', placeholder: 'first_last1@baylor.edu', autocomplete: 'email', required: true });
+    const step = (t, d) => h('li', {}, h('h3', {}, t), h('p', { class: 'mute' }, d));
+    show(banner(), hero([
+      h('h1', {}, 'Matchmaking by the numbers.'),
+      h('p', { class: 'lede' }, 'For romance or friendship in the Baylor community. A formula compares your answers and only introduces you when the score is high enough.'),
+      h('p', { class: 'need' }, h('strong', {}, `You need at least ${MIN_ANSWERS} quiz answers before you can see matches.`), ` Choose romance, friends or both. Each has its own quiz and its own ${MIN_ANSWERS}-answer minimum. You will also add 3 photos.`),
+      h('form', { class: 'signin', onsubmit: guard(async e => {
+        e.preventDefault();
+        const v = email.value.trim().toLowerCase();
+        if (!BWM.isSchoolEmail(v)) throw new Error('Use your @baylor.edu or @alumni.baylor.edu email');
+        await api.sendCode(v); codeScreen(v);
+      }) },
+        h('div', {}, h('label', { for: 'email' }, 'Your Baylor email'), email),
+        h('button', { type: 'submit', class: 'wide' }, 'Email me a code'),
+        api.demo && h('button', { type: 'button', class: 'link wide', onclick: guard(async () => { await api.sample(); tab = 'matches'; await refresh(); }) }, 'Skip setup and preview sample matches'),
+        h('p', { class: 'mute' }, 'For students and alumni with a @baylor.edu or @alumni.baylor.edu address.'))]),
+      h('section', { class: 'band wrap' }, h('h2', {}, 'How it works'),
+        h('ol', { class: 'steps' },
+          step('Verify your school email', 'We send a code to your Baylor inbox. No Baylor email, no account.'),
+          step(`Answer at least ${MIN_ANSWERS} questions`, 'There is a romance quiz and a separate friend quiz. Matches stay locked until you reach the minimum.'),
+          step('Get introduced', `Only people who score ${BWM.MIN_SCORE}% or higher, measured in both directions. Some weeks that may be nobody.`)),
+        h('div', { class: 'promise' }, h('h2', {}, 'You stay in control'),
+          h('ul', {},
+            h('li', {}, 'Your last name and email are never shown to other users.'),
+            h('li', {}, 'Your Instagram, Snapchat or number appears only after you both like each other.'),
+            h('li', {}, 'Your photos are shown only to people you could match with.'),
+            h('li', {}, 'Personal answers, such as faith or politics, are shown only if you choose to write an explanation for them.'),
+            h('li', {}, 'You can block, report, pause or delete your account at any time.')))),
+      footer());
+  }
+
+  function codeScreen(email) {
+    const code = h('input', { id: 'code', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 10, required: true });
+    show(banner(), hero(h('form', { class: 'signin', onsubmit: guard(async e => { e.preventDefault(); await api.verify(email, code.value.trim()); await refresh(); }) },
+      h('h2', {}, 'Check your email'),
+      h('p', { class: 'mute' }, api.demo ? 'Demo preview: type any 6 digits.' : `We sent a code to ${email}. Check junk or quarantine too.`),
+      h('div', {}, h('label', { for: 'code' }, 'Code'), code),
+      h('button', { type: 'submit', class: 'wide' }, 'Sign in'),
+      resendButton(email),
+      h('button', { type: 'button', class: 'link wide', onclick: signIn }, 'Use a different email'))), footer());
+    code.focus();
+  }
+
+  function resendButton(email) {
+    let left = 60;
+    const b = h('button', { type: 'button', class: 'link wide', disabled: true, onclick: guard(async () => { await api.sendCode(email); toast('New code sent'); codeScreen(email); }) });
+    const tick = () => {
+      b.textContent = left > 0 ? `Send a new code in ${left}s` : 'Send a new code';
+      if (left <= 0) { b.disabled = false; return; }
+      left--; setTimeout(() => { if (b.isConnected) tick(); }, 1000);
+    };
+    tick();
+    return b;
+  }
+
+  const signOut = guard(async () => { await api.signOut(); intent = null; tab = 'matches'; await refresh(); });
+
+  function termsScreen() {
+    const box = (label) => h('input', { type: 'checkbox', required: true });
+    const link = k => h('button', { type: 'button', class: 'link inline', onclick: () => readPage(k) }, PAGES[k][0].toLowerCase());
+    shell(false, true, h('form', { class: 'panel stack', onsubmit: guard(async e => { e.preventDefault(); await api.acceptTerms(); await refresh(); }) },
+      h('h2', {}, 'Before you start'),
+      h('p', { class: 'mute' }, 'This app holds personal things, so please read what you are agreeing to.'),
+      h('p', {}, 'Read the ', link('terms'), ', ', link('privacy'), ' and ', link('guidelines'), '.'),
+      h('label', { class: 'check' }, box(), 'I am 18 or older.'),
+      h('label', { class: 'check' }, box(), 'I agree to the terms of use and community guidelines.'),
+      h('label', { class: 'check' }, box(), 'I understand my answers may reveal things like faith, politics or who I am attracted to, and I agree to their use for matching.'),
+      h('p', { class: 'mute' }, 'There are no background checks. A Baylor email is the only thing we verify.'),
+      h('button', { type: 'submit', class: 'wide' }, 'Agree and continue'),
+      h('button', { type: 'button', class: 'link wide', onclick: signOut }, 'Not now, sign out')));
+  }
+
+  function removedScreen() {
+    shell(false, true, h('div', { class: 'panel stack' }, h('h2', {}, 'This account is not available'),
+      h('p', {}, 'It has been removed by a moderator or can no longer use the app.'),
+      h('p', { class: 'mute' }, cfg.supportEmail ? `If you think this is a mistake, email ${cfg.supportEmail}.` : 'If you think this is a mistake, contact the people who run the app.'),
+      h('button', { type: 'button', class: 'ghost', onclick: signOut }, 'Sign out')));
+  }
+
+  const chip = (type, name, value, label, checked, onchange) =>
+    h('label', { class: 'chip' }, h('input', { type, name, value: String(value), checked, onchange }), h('span', {}, label));
+
+  // Text box with a live character count. Returns the textarea wrapped with its counter.
+  function counted(props, value, onInput) {
+    const count = h('span', { class: 'count' });
+    const tick = () => { count.textContent = `${el.value.length}/${props.maxlength}`; };
+    const el = h('textarea', { ...props, value: value || '', oninput: () => { tick(); onInput?.(el.value); } });
+    tick();
+    const box = h('div', {}, el, count);
+    box.control = el;
+    return box;
+  }
+
+  const CLASS_NAMES = { freshman: 'Freshman', sophomore: 'Sophomore', junior: 'Junior', senior: 'Senior', grad: 'Grad student', alumni: 'Alum' };
+  const MONTHS = [[5, 'May'], [8, 'August'], [12, 'December']];
+  const field = (id, label, el, hint) => { const c = el.control || el; c.id = id; c.name = id;
+    return h('div', {}, h('label', { for: id }, label), el, hint && h('p', { class: 'mute hint' }, hint)); };
+  const select = (opts, val) => h('select', { required: true }, h('option', { value: '' }, 'Choose...'),
+    opts.map(([v, t]) => h('option', { value: v, selected: String(v) === String(val) }, t)));
+  const group = (title, ...kids) => h('fieldset', { class: 'group' }, h('legend', {}, title), h('div', { class: 'stack' }, ...kids));
+  const check = (name, label, on) => h('label', { class: 'check' }, h('input', { type: 'checkbox', name, checked: !!on }), label);
+
+  // Status and graduation date. Shows the class year this works out to.
+  function schoolFields(p) {
+    const now = new Date().getFullYear();
+    const years = Array.from({ length: 90 }, (_, i) => now + 8 - i).map(y => [y, String(y)]);
+    const status = select([['undergrad', 'Undergrad'], ['grad', 'Grad student'], ['alumni', 'Alum']], p.status);
+    const month = select(MONTHS, p.grad_month), year = select(years, p.grad_year);
+    const result = h('p', { class: 'mute', role: 'status' });
+    const tick = () => { result.textContent = status.value === 'undergrad' && month.value && year.value
+      ? `You will show as: ${CLASS_NAMES[BWM.classOf({ status: 'undergrad', grad_month: +month.value, grad_year: +year.value })]}. This updates by itself each school year.` : ''; };
+    for (const el of [status, month, year]) el.addEventListener('change', tick);
+    tick();
+    return h('div', { class: 'stack' }, field('status', 'At Baylor I am', status),
+      h('div', { class: 'grid2' }, field('grad_month', 'Graduation month', month), field('grad_year', 'Graduation year', year)), result);
+  }
+  const readSchool = d => ({ status: d.get('status'), grad_month: +d.get('grad_month'), grad_year: +d.get('grad_year') });
+  function checkSchool(p) {
+    if (p.status === 'alumni' && new Date(p.grad_year, p.grad_month - 1, 1) > new Date()) throw new Error('An alum needs a graduation date in the past');
+    if (BWM.gradOverdue(p)) throw new Error('That graduation date has passed. Pick a later date, or choose Alum.');
+  }
+
+  function contactFields(p) {
+    return h('div', { class: 'stack' },
+      h('p', { class: 'mute' }, 'Add at least one. Shown only after you both like each other. A handle or number can reveal who you are, so share what you are comfortable with.'),
+      field('instagram', 'Instagram', h('input', { maxlength: 31, value: p.instagram || '', placeholder: 'username', autocapitalize: 'none' })),
+      field('snapchat', 'Snapchat', h('input', { maxlength: 16, value: p.snapchat || '', placeholder: 'username', autocapitalize: 'none' })),
+      field('phone', 'Phone number', h('input', { type: 'tel', maxlength: 20, value: p.phone || '', placeholder: '254 555 0100' })));
+  }
+  function readContact(d) {
+    const handle = k => d.get(k).trim().replace(/^@/, '');
+    const c = { instagram: handle('instagram'), snapchat: handle('snapchat'), phone: d.get('phone').replace(/[\s().-]/g, '') };
+    if (c.instagram && !/^[A-Za-z0-9._]{1,30}$/.test(c.instagram)) throw new Error('Check your Instagram username');
+    if (c.snapchat && !/^[A-Za-z][A-Za-z0-9._-]{1,14}$/.test(c.snapchat)) throw new Error('Check your Snapchat username');
+    if (c.phone && !/^\+?\d{10,15}$/.test(c.phone)) throw new Error('Enter a phone number with area code');
+    if (!c.instagram && !c.snapchat && !c.phone) throw new Error('Add an Instagram, Snapchat or phone number');
+    return c;
+  }
+
+  const EMAILISH = /[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.(edu|com|net|org)|baylor\.edu/i;
+  const noEmail = (...texts) => { if (texts.some(t => EMAILISH.test(t || ''))) throw new Error('Please remove the email address. Emails cannot be shared here.'); };
+
+  // With `full`, also asks for school and contact details (first-time setup).
+  function profileForm(onSaved, buttonText, full) {
+    const p = state.profile || {};
+    const genders = [['woman', 'Woman'], ['man', 'Man'], ['nonbinary', 'Nonbinary']];
+    const wanted = p.seek_classes || BWM.CLASSES;
+    const chosen = p.modes || LOOKING[intent || 'date'];
+    // Preferences for one mode. Switched off (and skipped by the form) when that mode is not selected.
+    const prefs = (mode, title, keys, defaults) => {
+      const set = group(title,
+        h('div', { class: 'chips' }, genders.map(([v, t]) => chip('checkbox', keys.seeking, v, t,
+          // Never pre-pick dating genders for someone who has not dated here before.
+          (mode === 'date' && !chosen.includes('date') ? [] : p[keys.seeking] || defaults.seeking).includes(v)))),
+        h('div', {}, h('span', { class: 'label' }, 'Class years'),
+          h('div', { class: 'chips' }, BWM.CLASSES.map(c => chip('checkbox', keys.classes, c, CLASS_NAMES[c], (p[keys.classes] || BWM.CLASSES).includes(c))))),
+        h('div', { class: 'grid2' },
+          field(keys.min, 'Youngest age', h('input', { type: 'number', min: 18, max: 99, required: true, value: p[keys.min] || 18 })),
+          field(keys.max, 'Oldest age', h('input', { type: 'number', min: 18, max: 99, required: true, value: p[keys.max] || defaults.max }))));
+      set.hidden = set.disabled = !chosen.includes(mode);
+      return set;
+    };
+    const dating = prefs('date', 'Who you want to meet for romance', { seeking: 'seeking', classes: 'seek_classes', min: 'age_min', max: 'age_max' }, { seeking: [], max: 25 });
+    const friendly = prefs('friends', 'Who you want to be friends with', { seeking: 'friend_seeking', classes: 'friend_classes', min: 'friend_age_min', max: 'friend_age_max' },
+      { seeking: ['man', 'woman', 'nonbinary'], max: 30 });
+    const modeChip = (v, label) => chip('radio', 'looking', v, label, lookingValue(chosen) === v, () => {
+      dating.hidden = dating.disabled = v === 'friends';
+      friendly.hidden = friendly.disabled = v === 'date';
+    });
+    return h('form', { class: 'panel', oninput: () => { formDirty = true; }, onchange: () => { formDirty = true; }, onsubmit: guard(async e => {
+      e.preventDefault();
+      const d = new FormData(e.target);
+      const np = { ...p, first_name: d.get('first_name').trim(), birthdate: d.get('birthdate'), gender: d.get('gender'),
+        modes: LOOKING[d.get('looking')],
+        // A switched-off mode keeps its earlier preferences.
+        ...(d.get('looking') !== 'friends'
+          ? { seeking: d.getAll('seeking'), seek_classes: d.getAll('seek_classes'), age_min: +d.get('age_min'), age_max: +d.get('age_max') }
+          : { seeking: p.seeking?.length ? p.seeking : ['man', 'woman', 'nonbinary'], seek_classes: p.seek_classes || BWM.CLASSES, age_min: p.age_min || 18, age_max: p.age_max || 25 }),
+        ...(d.get('looking') !== 'date'
+          ? { friend_seeking: d.getAll('friend_seeking'), friend_classes: d.getAll('friend_classes'), friend_age_min: +d.get('friend_age_min'), friend_age_max: +d.get('friend_age_max') }
+          : { friend_seeking: p.friend_seeking || ['man', 'woman', 'nonbinary'], friend_classes: p.friend_classes || BWM.CLASSES, friend_age_min: p.friend_age_min || 18, friend_age_max: p.friend_age_max || 30 }),
+        major: d.get('major').trim(), show_major: d.has('show_major'), bio: d.get('bio').trim(), note: d.get('note').trim(),
+        ...(full ? { ...readSchool(d), ...readContact(d), paused: false } : {}) };
+      if (!/^[\p{L}'\u2019-]{1,30}$/u.test(np.first_name)) throw new Error('First name only, as one word. A hyphen is fine.');
+      if (BWM.ageOf(np.birthdate) < 18) throw new Error('You must be 18 or older');
+      if (!np.modes.length) throw new Error('Choose romance, friends or both');
+      if (!np.seeking.length || !np.friend_seeking.length) throw new Error('Choose who you want to meet');
+      if (!np.seek_classes.length || !np.friend_classes.length) throw new Error('Choose at least one class year');
+      if (np.age_max < np.age_min || np.friend_age_max < np.friend_age_min) throw new Error('Check your age range');
+      if (full) checkSchool(np);
+      noEmail(np.major, np.bio, np.note);
+      await api.saveProfile(np); state.profile = np; formDirty = false; await onSaved();
+    }) },
+      group('Match me for',
+        h('div', { class: 'chips' }, modeChip('date', 'Romance'), modeChip('friends', 'Friends'), modeChip('both', 'Both')),
+        h('p', { class: 'mute' }, 'Each has its own quiz, matches and likes. People only see you in the one you both chose.')),
+      group('About you',
+        h('div', { class: 'grid2' },
+          field('first_name', 'First name only', h('input', { required: true, maxlength: 30, value: p.first_name || '' }), 'No last names.'),
+          field('birthdate', 'Birthday', h('input', { type: 'date', required: true, value: p.birthdate || '' }), 'Only your age is shown.'),
+          field('gender', 'I am a', select(genders, p.gender))),
+        field('major', 'Major (optional)', h('input', { maxlength: 80, value: p.major || '' })),
+        check('show_major', 'Show my major to matches. It can make you easier to identify.', p.show_major),
+        field('bio', 'A little about you (optional)', counted({ rows: 3, maxlength: 600 }, p.bio))),
+      full && group('School', schoolFields(p)),
+      group('In your own words',
+        field('note', 'Anything you want your matches to know (optional)', counted({ rows: 5, maxlength: 1000, placeholder: 'What you are hoping for, something your answers do not capture, a story you love telling...' }, p.note),
+          'Leave out last names, emails and where you live.')),
+      dating, friendly,
+      full && group('How matches reach you', contactFields(p)),
+      h('button', { type: 'submit', class: 'submit' }, buttonText));
+  }
+
+  const originals = []; // this session's uncropped files, so a crop can be adjusted again
+
+  function photoPicker(redraw) {
+    const crop = async (i, file) => {
+      const blob = await Media.cropPhoto(file);
+      if (!blob) return;
+      toast('Uploading photo...');
+      await api.savePhoto(i, blob); originals[i] = file;
+      const fresh = await api.load(); state.photos = fresh.photos; state.status = fresh.status; toast('Photo saved'); redraw();
+    };
+    return h('div', { class: 'photos' }, state.photos.map((url, i) => h('div', {},
+      h('label', { class: 'slot' },
+        url ? h('img', { class: 'frame', src: url, alt: `Your photo ${i + 1}` }) : h('div', { class: 'frame' }, `Add photo ${i + 1}`),
+        h('input', { type: 'file', accept: 'image/*', 'aria-label': `Choose photo ${i + 1}`, onchange: guard(async e => {
+          const file = e.target.files[0]; e.target.value = '';
+          if (file) await crop(i, file);
+        }) })),
+      h('button', { type: 'button', class: 'ghost small wide', 'aria-label': `Take photo ${i + 1} with your camera`, onclick: guard(async () => {
+        const shot = await Media.studio('photo');
+        if (shot) await crop(i, shot);
+      }) }, 'Camera'),
+      url && originals[i] && h('button', { type: 'button', class: 'link wide', onclick: guard(() => crop(i, originals[i])) }, 'Adjust crop'))));
+  }
+
+  function mediaPicker(redraw) {
+    const save = async (key, file, kind) => {
+      const blob = await Media.prepare(file, kind);
+      toast('Uploading...');
+      await api.saveMedia(key, blob);
+      state.media = (await api.load()).media; toast(kind === 'video' ? 'Video saved' : 'Voice note saved'); redraw();
+    };
+    const remove = key => h('button', { type: 'button', class: 'link', onclick: guard(async () => {
+      await api.removeMedia(key); delete state.media[key]; state.media = (await api.load()).media; redraw();
+    }) }, 'Remove');
+    const pick = (key, kind, label) => h('label', { class: 'filebtn' }, label,
+      h('input', { type: 'file', accept: `${kind}/*`, onchange: guard(async e => {
+        const file = e.target.files[0]; e.target.value = '';
+        if (file) await save(key, file, kind);
+      }) }));
+    const capture = (key, kind, label) => h('button', { type: 'button', class: 'ghost small', onclick: guard(async () => {
+      const blob = await Media.studio(kind);
+      if (blob) await save(key, blob, kind);
+    }) }, label);
+    return h('div', { class: 'stack' },
+      h('div', {}, h('h3', {}, 'Short videos'), h('p', { class: 'mute' }, 'Optional. Up to 3, each 30 seconds and 25 MB or less.')),
+      h('div', { class: 'photos' }, [0, 1, 2].map(i => {
+        const key = 'video' + i, url = state.media[key];
+        return h('div', { class: 'vslot' },
+          url ? h('video', { class: 'clip', src: url, controls: true, playsInline: true, preload: 'metadata' }) : [pick(key, 'video', `Upload video ${i + 1}`), capture(key, 'video', 'Record')],
+          url && remove(key));
+      })),
+      h('div', {}, h('h3', {}, 'Voice note'), h('p', { class: 'mute' }, 'Optional. Up to 60 seconds. Let them hear how you sound.')),
+      state.media.voice
+        ? h('div', { class: 'row' }, h('audio', { src: state.media.voice, controls: true }), remove('voice'))
+        : h('div', { class: 'row' }, capture('voice', 'audio', 'Record voice note'), pick('voice', 'audio', 'Upload audio')));
+  }
+
+  function photoScreen() {
+    shell(false, true, stepper(1), h('div', { class: 'stack' },
+      h('div', { class: 'panel stack' }, h('h2', {}, 'Add three photos'),
+        h('p', { class: 'mute' }, 'Tap a frame to upload a photo, or use your camera. Then drag and zoom it to fit. A clear face, something you love doing and a full-length shot work well.'),
+        photoPicker(photoScreen)),
+      h('div', { class: 'panel' }, mediaPicker(photoScreen)),
+      h('p', { class: 'need light' }, `Next is your quiz. Answer at least ${MIN_ANSWERS} questions to unlock matches.`),
+      h('button', { class: 'wide', disabled: photoCount() < 3, onclick: () => { tab = unlocked() ? 'matches' : 'quiz'; render(); } },
+        photoCount() < 3 ? `Add ${3 - photoCount()} more photo${photoCount() === 2 ? '' : 's'} to continue` : 'Continue to the quiz')));
+  }
+
+  const LOOKING = { date: ['date'], friends: ['friends'], both: ['date', 'friends'] };
+  const lookingValue = modes => modes.length > 1 ? 'both' : modes[0];
+  let intent = null; // chosen before the profile exists
+
+  // First thing after signing in: what the person wants to be matched for.
+  function chooser() {
+    const option = (value, title, detail) => h('button', { type: 'button', class: 'choice', onclick: () => { intent = value; profileScreen(); } },
+      h('strong', {}, title), h('span', {}, detail));
+    shell(false, true, h('div', { class: 'stack' }, h('h2', {}, 'What do you want to be matched for?'),
+      h('p', { class: 'mute' }, 'Romance and friendship have separate quizzes and separate matches. You can change this later.'),
+      option('date', 'Romance', 'Take the romance quiz and receive romantic matches.'),
+      option('friends', 'Friends', 'Take the friend quiz and meet new people.'),
+      option('both', 'Both', 'Take both quizzes. Your answers stay separate.')));
+  }
+
+  function profileScreen() {
+    shell(false, true, stepper(0), h('div', { class: 'stack' }, h('h2', {}, 'Set up your profile'), profileForm(async () => photoScreen(), 'Save and add photos', true)));
+  }
+
+  const ICONS = {
+    matches: 'M12 21s-7.5-4.6-9.3-9.2C1.4 8.4 3.5 5 7 5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.5 0 5.6 3.4 4.3 6.8C19.5 16.400 12 21 12 21z',
+    quiz: 'M8 4h8M7 4H6a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-1M8 11l2 2 4-4M8 17h8',
+    profile: 'M12 12a4.2 4.2 0 1 0 0-8.4 4.2 4.2 0 0 0 0 8.4zM4 21c.8-4 4-6 8-6s7.2 2 8 6',
+    settings: 'M4 7h9M17 7h3M4 17h3M11 17h9M15 4.800v4.400M9 14.800v4.400',
+  };
+  function icon(name) {
+    const el = h('span', { class: 'icon', 'aria-hidden': 'true' });
+    el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${ICONS[name]}"/></svg>`;
+    return el;
+  }
+  const nav = () => h('nav', { class: 'tabs', 'aria-label': 'Main' },
+    [['matches', 'Matches'], ['quiz', 'Quiz'], ['profile', 'Profile'], ['settings', 'Settings']].map(([id, label]) =>
+      h('button', { type: 'button', 'aria-current': tab === id ? 'page' : false, onclick: guard(async () => {
+        if (tab === 'quiz') await flush();
+        if (formDirty && !await ask({ title: 'Leave without saving?', text: 'Your profile changes have not been saved.', yes: 'Leave' })) return;
+        tab = id; await render();
+      }) }, icon(id), h('span', {}, label))));
+
+  // In-page confirmation, so nothing destructive happens on a single tap.
+  function ask({ title, text, yes, body }) {
+    return new Promise(resolve => {
+      const before = document.activeElement;
+      const close = v => { overlay.remove(); before?.focus?.(); resolve(v); };
+      const ok = h('button', { type: 'button', onclick: () => close(true) }, yes);
+      const no = h('button', { type: 'button', class: 'ghost', onclick: () => close(false) }, 'Cancel');
+      const overlay = h('div', { class: 'overlay', onkeydown: e => {
+        if (e.key === 'Escape') close(false);
+        if (e.key === 'Tab') { const f = [...overlay.querySelectorAll('button,textarea,input,select')]; const i = f.indexOf(document.activeElement);
+          e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+      } }, h('div', { class: 'crop', role: 'dialog', 'aria-modal': 'true', 'aria-label': title },
+        h('h3', {}, title), text && h('p', { class: 'mute' }, text), body, h('div', { class: 'row end' }, no, ok)));
+      document.body.append(overlay); no.focus();
+    });
+  }
+
+  const render = guard(async () => {
+    if (tab === 'quiz') return quiz();
+    if (tab === 'profile') return profileTab();
+    if (tab === 'settings') return settingsTab();
+    return matches();
+  });
+
+  // Quiz autosave. Saves run one at a time so a slow one can never overwrite a newer one.
+  const INCOMPLETE = 'Each deal breaker needs at least one answer you would accept';
+  let saveTimer, saveChain = Promise.resolve(), saving = 0, saveText = 'Your answers save automatically';
+  const incomplete = () => Object.values(draft).some(a => (a.dealbreaker || a.friend_dealbreaker) && !a.acceptable.length);
+  function status(text) { saveText = text; const el = document.getElementById('savestate'); if (el) el.textContent = text; }
+  function changed() {
+    dirty = true; clearTimeout(saveTimer);
+    if (incomplete()) return status('Not saved yet: fix the highlighted deal breaker');
+    status('Saving...');
+    saveTimer = setTimeout(() => flush().catch(e => toast(e.message)), 700);
+  }
+  function flush() {
+    clearTimeout(saveTimer);
+    if (!dirty) return saveChain;
+    if (Object.values(draft).some(a => EMAILISH.test(a.note || ''))) return Promise.reject(new Error('Please remove the email address from your explanation'));
+    if (incomplete()) return Promise.reject(new Error(INCOMPLETE));
+    const snapshot = structuredClone(draft);
+    dirty = false; saving++;
+    saveChain = saveChain.catch(() => {}).then(() => api.saveAnswers(snapshot)).then(
+      () => { saving--; state.answers = snapshot; if (!dirty && !saving) status('All changes saved'); },
+      e => { saving--; dirty = true; status('Not saved. Check your connection, then continue to retry.'); throw e; });
+    return saveChain;
+  }
+
+  function question(q, updateProgress) {
+    const box = h('div', { class: 'q' });
+    const draw = focus => {
+      const a = draft[q.id];
+      const warn = h('p', { class: 'warn', role: 'alert' }, 'Pick at least one answer you would accept, or turn off deal breaker.');
+      const touch = () => { warn.hidden = !((draft[q.id]?.dealbreaker || draft[q.id]?.friend_dealbreaker) && !draft[q.id].acceptable.length); changed(); updateProgress(); };
+      box.replaceChildren(h('h3', {}, q.text),
+        h('div', { class: 'chips', role: 'group', 'aria-label': 'My answer' }, q.options.map((o, i) => chip('radio', q.id, i, o, a?.answer === i, () => {
+          draft[q.id] = a ? { ...a, answer: i } : { answer: i, acceptable: [i], weight: 1, dealbreaker: false };
+          touch(); draw(i);
+        }))));
+      if (focus != null) box.querySelectorAll('input[type=radio]')[focus].focus({ preventScroll: true });
+      if (!a) return;
+      box.append(h('div', { class: 'more' },
+        h('div', {}, h('span', { class: 'label' }, 'Answers I would accept from a match'),
+          h('div', { class: 'chips' }, q.options.map((o, i) => {
+            const c = chip('checkbox', q.id + 'ok', i, o, a.acceptable.includes(i), e => {
+              a.acceptable = e.target.checked ? [...a.acceptable, i] : a.acceptable.filter(x => x !== i); touch();
+            });
+            c.classList.add('accept'); return c;
+          }))),
+        h('div', {}, h('span', { class: 'label' }, 'How much it matters'),
+          h('div', { class: 'seg', role: 'group', 'aria-label': 'How much it matters' }, [[0, 'Not at all'], [1, 'A little'], [3, 'A lot'], [8, 'Hugely']].map(([v, t]) =>
+            chip('radio', q.id + 'w', v, t, a.weight === v, () => { a.weight = v; touch(); })))),
+        h('div', { class: 'actions' },
+          h('div', {}, myModes().filter(m => countsFor(q, m)).map(m => {
+            const key = m === 'friends' ? 'friend_dealbreaker' : 'dealbreaker';
+            const label = 'This is a deal breaker';
+            return h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!a[key], onchange: e => { a[key] = e.target.checked; touch(); } }), label);
+          })),
+          h('button', { type: 'button', class: 'link', onclick: () => { delete draft[q.id]; touch(); draw(); } }, 'Clear answer')),
+        warn, explain(a, touch)));
+      warn.hidden = !((a.dealbreaker || a.friend_dealbreaker) && !a.acceptable.length);
+    };
+    draw();
+    return box;
+  }
+
+  function explain(a, touch) {
+    const area = () => {
+      const box = counted({ rows: 3, maxlength: 300, 'aria-label': 'Explain your answer', placeholder: 'Add some context in your own words' }, a.note, v => { a.note = v; touch(); });
+      return h('div', {}, h('span', { class: 'label' }, 'Your explanation'),
+        h('p', { class: 'mute' }, 'If you write one, your matches will see this question, your answer and your note.'), box);
+    };
+    if (a.note) return area();
+    const wrap = h('div', {}, h('button', { type: 'button', class: 'link', onclick: () => { const el = area(); wrap.replaceWith(el); el.querySelector('textarea').focus(); } }, 'Explain your answer (optional)'));
+    return wrap;
+  }
+
+  function quiz() {
+    // Only the questions that matter for what this person is here for.
+    if (!myModes().includes(quizMode)) quizMode = myModes()[0];
+    const quizName = quizMode === 'friends' ? 'Friend quiz' : 'Romance quiz';
+    const relevant = q => countsFor(q, quizMode);
+    let page = pages[quizMode];
+    const inCat = id => QUESTIONS.filter(q => q.cat === id && relevant(q));
+    const categories = CATEGORIES.filter(([id]) => inCat(id).length);
+    const total = QUESTIONS.filter(relevant).length;
+    const done_ = () => QUESTIONS.filter(q => relevant(q) && draft[q.id]).length;
+    page = Math.min(page, categories.length - 1);
+    const ready = () => answered(quizMode) >= MIN_ANSWERS;
+    const [cat, title] = categories[page];
+    const doneIn = id => inCat(id).filter(q => draft[q.id]).length;
+    const bar = h('i'), count = h('p', {}), breakers = h('p', { class: 'mute' });
+    const items = [], options = [], gates = [];
+    const update = () => {
+      const got = done_();
+      bar.style.width = `${100 * (ready() ? got / total : got / MIN_ANSWERS)}%`;
+      count.textContent = ready() ? `${got} of ${total} answered` : `${got} of ${MIN_ANSWERS} required answers`;
+      if (quizSwitch) myModes().forEach((m, i) => { quizSwitch.children[i].textContent = quizLabel(m); });
+      for (const b of gates) { b.disabled = !ready(); b.textContent = b.disabled ? `Matches unlock at ${MIN_ANSWERS} (${got} so far)` : b.dataset.label; }
+      const n = QUESTIONS.filter(q => relevant(q) && (draft[q.id]?.dealbreaker || draft[q.id]?.friend_dealbreaker)).length;
+      const state_ = ready() ? 'Matches unlocked.' : `${MIN_ANSWERS - got} more to unlock matches.`;
+      breakers.textContent = `${state_} ${n} deal breaker${n === 1 ? '' : 's'}.`;
+      categories.forEach(([id, t], i) => {
+        const d = inCat(id).filter(q => draft[q.id]).length, size = inCat(id).length;
+        items[i].tally.textContent = d === size ? '\u2713' : `${d}/${size}`;
+        items[i].el.classList.toggle('full', d === size);
+        options[i].textContent = `${i + 1}. ${t} (${d}/${size})`;
+      });
+    };
+    const to = n => guard(async () => { await flush(); pages[quizMode] = n; await render(); });
+    const done = guard(async () => {
+      await flush();
+      if (!ready()) throw new Error(`Answer at least ${MIN_ANSWERS} questions first`);
+      mode = quizMode; tab = 'matches'; await render();
+    });
+    const gate = (b, label) => { b.dataset.label = label; gates.push(b); return b; };
+    categories.forEach(([, t], i) => {
+      const tally = h('span', { class: 'tally' });
+      items[i] = { tally, el: h('button', { type: 'button', 'aria-current': i === page ? 'step' : false, onclick: to(i) }, h('span', {}, t), tally) };
+      options[i] = h('option', { value: i, selected: i === page }, t);
+    });
+    const side = h('aside', { class: 'side' },
+      h('div', { class: 'summary' }, count, h('div', { class: 'progress' }, bar), breakers),
+      h('nav', { class: 'sections', 'aria-label': 'Quiz sections' }, items.map(x => x.el)),
+      h('select', { class: 'jump', 'aria-label': 'Jump to a section', onchange: e => to(+e.target.value)() }, options));
+    const first = !unlocked(), last = page === categories.length - 1;
+    const quizLabel = m => `${m === 'friends' ? 'Friend' : 'Romance'} quiz (${answered(m) >= MIN_ANSWERS ? 'ready' : `${answered(m)}/${MIN_ANSWERS}`})`;
+    const quizSwitch = myModes().length > 1 && h('div', { class: 'modes', role: 'group', 'aria-label': 'Which quiz' }, myModes().map(m =>
+      h('button', { type: 'button', 'aria-pressed': String(m === quizMode), onclick: guard(async () => { await flush(); quizMode = m; await render(); }) },
+        quizLabel(m))));
+    shell(true, false, first && stepper(2), quizSwitch, h('div', { class: 'quiz' }, side,
+      h('div', {},
+        h('p', { class: 'mute' }, quizName),
+        h('h2', {}, title),
+        h('p', { class: 'mute' }, 'Deal breakers hide anyone whose answer you would not accept, so use them sparingly.'),
+        h('button', { type: 'button', class: 'link', onclick: guard(async () => {
+          const find = () => inCat(categories[pages[quizMode]][0]).find(q => !draft[q.id]);
+          if (!find()) {
+            const next = categories.map((c, i) => i).map(i => (i + page + 1) % categories.length).find(i => inCat(categories[i][0]).some(q => !draft[q.id]));
+            if (next == null) return toast('You have answered every question in this quiz');
+            await flush(); pages[quizMode] = next; await render();
+          } else pages[quizMode] = page;
+          const q = find(), el = [...document.querySelectorAll('.q')].find(x => x.querySelector('h3').textContent === q.text);
+          el.scrollIntoView({ block: 'center' }); el.querySelector('input').focus({ preventScroll: true });
+        }) }, 'Go to the next unanswered question'),
+        h('div', { class: 'qlist' }, inCat(cat).map(q => question(q, update))),
+        h('div', { class: 'dock' },
+          h('p', { class: 'mute', id: 'savestate', role: 'status' }, saveText),
+          h('div', { class: 'foot' },
+            page > 0 && h('button', { class: 'ghost', onclick: to(page - 1) }, 'Back'),
+            !last && gate(h('button', { class: 'ghost', onclick: done }), 'See matches'),
+            last ? gate(h('button', { onclick: done }), 'See my matches') : h('button', { onclick: to(page + 1) }, 'Next section'))))));
+    update();
+  }
+
+  const question_ = id => QUESTIONS.find(x => x.id === id);
+
+  // Everything a person shows about themselves. Used for match cards and for your own preview.
+  function profileView(m) {
+    const srcs = m.photos.filter(Boolean);
+    const main = srcs.length ? h('img', { class: 'main', src: srcs[0], alt: `${m.first_name}, photo 1` }) : h('div', { class: 'main nophoto' }, 'Photos being checked');
+    const thumbs = h('div', { class: 'thumbs' }, srcs.map((src, i) => h('button', { type: 'button', 'aria-label': `Show photo ${i + 1}`, 'aria-pressed': String(i === 0), onclick: e => {
+      main.src = src; main.alt = `${m.first_name}, photo ${i + 1}`;
+      [...thumbs.children].forEach(b => b.setAttribute('aria-pressed', String(b === e.currentTarget)));
+    } }, h('img', { src, alt: '' }))));
+    const ring = m.score != null && h('div', { class: 'ring', role: 'img', 'aria-label': `${m.score}% match` }, h('span', {}, `${m.score}%`));
+    if (ring) ring.style.setProperty('--p', m.score);
+    const clips = [0, 1, 2].map(i => m.media?.['video' + i]).filter(Boolean);
+    const explained = (m.explanations || []).filter(x => question_(x.qid));
+    const section = (title, ...kids) => h('div', {}, h('span', { class: 'label' }, title), ...kids);
+    return [main, thumbs, h('div', { class: 'info' },
+      h('div', { class: 'head' }, h('div', {}, h('h3', {}, `${m.first_name}, ${m.age}`),
+        h('p', { class: 'mute' }, [CLASS_NAMES[m.class], m.major].filter(Boolean).join(', '))), ring),
+      m.bio && h('p', { class: 'text' }, m.bio),
+      m.media?.voice && section('Voice note', h('audio', { src: m.media.voice, controls: true, preload: 'none' })),
+      m.note && section('In their own words', h('p', { class: 'text' }, m.note)),
+      clips.length > 0 && section('Videos', h('div', { class: 'clips' }, clips.map(src => h('video', { class: 'clip', src, controls: true, playsInline: true, preload: 'metadata' })))),
+      explained.length > 0 && h('details', {}, h('summary', {}, `Explained answers (${explained.length})`),
+        explained.map(x => h('div', { class: 'explained' }, h('p', { class: 'mute' }, question_(x.qid).text),
+          h('p', {}, h('strong', {}, question_(x.qid).options[x.answer])), h('p', { class: 'text' }, x.note)))))];
+  }
+
+  const sectionName = id => (CATEGORIES.find(c => c[0] === id) || [])[1];
+  const fitWord = n => n >= 90 ? 'Exceptional fit' : n >= 80 ? 'Strong fit' : n >= 70 ? 'Good fit' : n >= BWM.MIN_SCORE ? 'Fair fit' : 'Now below the minimum';
+
+  // One entry in the curated list. Opens the full profile.
+  function summaryCard(m) {
+    const ring = h('div', { class: 'ring', role: 'img', 'aria-label': `${m.score}% compatible` }, h('span', {}, `${m.score}%`));
+    ring.style.setProperty('--p', m.score);
+    return h('button', { type: 'button', class: 'summary-card' + (m.mutual ? ' mutual' : ''), onclick: () => matchPage(m) },
+      m.photos.find(Boolean) ? h('img', { src: m.photos.find(Boolean), alt: '' }) : h('span', { class: 'nophoto' }, 'Photos being checked'),
+      h('span', { class: 'summary-body' },
+        h('span', { class: 'head' }, h('span', {}, h('strong', {}, `${m.first_name}, ${m.age}`),
+          h('span', { class: 'mute block' }, [CLASS_NAMES[m.class], m.major].filter(Boolean).join(', '))), ring),
+        h('span', { class: 'fit' }, fitWord(m.score), m.isNew && h('span', { class: 'new' }, 'New')),
+        h('span', { class: 'mute block' }, `Based on ${m.shared} shared answers`),
+        m.strengths.length > 0 && h('span', { class: 'mute block' }, `Strongest on ${m.strengths.map(x => sectionName(x).toLowerCase()).join(', ')}`),
+        (m.mutual || m.liked) && h('span', { class: 'status' + (m.mutual ? ' on' : '') }, m.mutual ? 'You are both interested' : 'You said you are interested')));
+  }
+
+  function matchPage(m) {
+    const current = mode, name = m.first_name;
+    fresh_.delete(current + m.id);
+    const view = profileView(m), info = view[2];
+    const common = m.common.map(id => question_(id)?.options[state.answers[id]?.answer]).filter(Boolean);
+    // Re-read the list after a change and stay on this person if they are still there.
+    const reopen = async () => { const next = (await api.matches(current)).find(x => x.id === m.id); next ? matchPage(next) : await matches(); };
+    let note = null;
+    if (m.liked) {
+      const box = counted({ rows: 3, maxlength: 500, 'aria-label': `Note for ${name}`, placeholder: `Say something to ${name}` }, m.my_note);
+      note = h('div', { class: 'notebox' }, h('span', { class: 'label' }, `Your note to ${name}`),
+        h('p', { class: 'mute' }, m.mutual ? 'They can see this now.' : 'They will see it only if they are interested too.'), box,
+        h('button', { type: 'button', class: 'ghost', onclick: guard(async () => { noEmail(box.control.value); await api.note(m.id, box.control.value, current); toast('Note saved'); await reopen(); }) }, 'Save note'));
+    }
+    const blockPerson = guard(async () => {
+      const category = select([['harassment', 'Harassment or threats'], ['fake', 'Fake profile or not them'], ['inappropriate', 'Inappropriate photos or text'],
+        ['underage', 'Seems under 18'], ['safety', 'I am worried about safety'], ['other', 'Something else']]);
+      category.required = false; category.options[0].textContent = 'No report, just block'; category.setAttribute('aria-label', 'Report reason');
+      const reason = h('textarea', { rows: 3, maxlength: 1000, 'aria-label': 'Report details', placeholder: 'What happened? (optional)' });
+      if (!await ask({ title: `Block ${name}?`, text: 'You will no longer see each other. They are not told. If anyone is in danger, call 911.', yes: 'Block', body: h('div', { class: 'stack' }, category, reason) })) return;
+      await api.block(m.id, reason.value, category.value || null); toast(category.value ? 'Reported and blocked' : 'Blocked'); await matches();
+    });
+    const row = (label, value) => h('div', { class: 'calc-row' }, h('span', {}, label), h('strong', {}, value));
+    info.append(...[
+      h('div', { class: 'calc' }, h('span', { class: 'label' }, 'How this score is calculated'),
+        row('They meet what you asked for', `${m.yours}%`), row('You meet what they asked for', `${m.theirs}%`),
+        row('Answers you both gave', String(m.shared)),
+        row(`\u221A(${m.yours}% \u00D7 ${m.theirs}%) minus 1/${m.shared}`, `${m.score}%`),
+        h('p', { class: 'mute' }, 'This measures how well your answers line up. It is not a prediction of how things will go.')),
+      m.strengths.length > 0 && h('div', {}, h('span', { class: 'label' }, 'Why you fit'),
+        h('ul', { class: 'why' }, m.strengths.map(x => h('li', {}, `Strong match on ${sectionName(x).toLowerCase()}`)))),
+      common.length > 0 && h('div', {}, h('span', { class: 'label' }, 'You both picked'), h('div', { class: 'tags' }, common.map(t => h('span', {}, t)))),
+      m.mutual && h('div', { class: 'yay' }, h('strong', {}, current === 'friends' ? 'You are both interested. Reach out:' : 'It is a match. Reach out:'),
+        [['instagram', 'Instagram'], ['snapchat', 'Snapchat'], ['phone', 'Phone']].filter(([k]) => m.contact[k]).map(([k, label]) => h('p', {}, `${label}: ${m.contact[k]}`)),
+        m.their_note && h('p', { class: 'text' }, `${name} wrote: ${m.their_note}`)),
+      note,
+      h('div', { class: 'actions decide' },
+        m.liked
+          ? h('button', { type: 'button', class: 'ghost wide', onclick: guard(async () => { await api.like(m.id, false, current); await reopen(); }) }, 'Withdraw interest')
+          : [h('button', { type: 'button', class: 'ghost', onclick: guard(async () => { await api.pass(m.id, current); toast(`${name} set aside. You can restore this in Settings.`); await matches(); }) }, 'Not for me'),
+             h('button', { type: 'button', onclick: guard(async () => { await api.like(m.id, true, current); toast('Saved. If they are interested too, you will both see contact info.'); await reopen(); }) }, 'I am interested')]),
+      h('button', { type: 'button', class: 'link', onclick: blockPerson }, 'Block or report')].filter(Boolean));
+    shell(true, false, h('button', { type: 'button', class: 'link back', onclick: guard(matches) }, 'Back to your matches'),
+      h('article', { class: 'match solo detail' + (m.mutual ? ' mutual' : '') }, view));
+  }
+
+  // Dating / Friends switch. Each side has its own matches, likes and notes.
+  const modeSwitch = () => myModes().length > 1
+    ? h('div', { class: 'modes', role: 'group', 'aria-label': 'Match type' }, ['date', 'friends'].map(m =>
+        h('button', { type: 'button', 'aria-pressed': String(m === mode), onclick: guard(async () => { mode = m; await matches(); }) }, MODE_NAMES[m])))
+    : h('p', { class: 'mute' }, mode === 'date' ? 'Looking for friends too? ' : 'Open to romance too? ',
+        h('button', { type: 'button', class: 'link', onclick: () => { tab = 'profile'; render(); } }, 'Turn it on in your profile'));
+  let shown = 0;
+
+  async function matches() {
+    if (!myModes().includes(mode)) mode = myModes()[0];
+    const current = mode, request = ++shown;
+    const heading = () => [h('h2', {}, `Your ${current === 'friends' ? 'friend ' : ''}matches, ${state.profile.first_name}`), modeSwitch()];
+    if (answered(current) < MIN_ANSWERS) {
+      const bar = h('i'); bar.style.width = `${100 * answered(current) / MIN_ANSWERS}%`;
+      return shell(true, true, ...heading(), h('div', { class: 'panel empty stack' }, h('h3', {}, `${MODE_NAMES[current]} matches are locked`),
+        h('p', {}, `Answer at least ${MIN_ANSWERS} questions in the ${current === 'friends' ? 'friend' : 'romance'} quiz. You have ${answered(current)}.`),
+        h('div', { class: 'progress' }, bar),
+        h('button', { type: 'button', onclick: () => { quizMode = current; tab = 'quiz'; render(); } }, `Take the ${current === 'friends' ? 'friend' : 'romance'} quiz`)));
+    }
+    shell(true, false, ...heading(), h('div', { class: 'cards', role: 'status', 'aria-label': 'Finding your matches' },
+      [0, 1, 2].map(() => h('div', { class: 'skeleton' }))));
+    let list;
+    try { list = await api.matches(current); }
+    catch (e) {
+      return shell(true, false, ...heading(), h('div', { class: 'panel empty stack' }, h('p', {}, 'Your matches could not load. Check your connection.'),
+        h('button', { type: 'button', onclick: guard(matches) }, 'Try again')));
+    }
+    const size = await api.communitySize(current).catch(() => null);
+    state.status = await api.status().catch(() => state.status);
+    if (tab !== 'matches' || request !== shown) return; // the person has moved on
+    markNew(list, current);
+    const breakers = QUESTIONS.filter(q => countsFor(q, current) && state.answers[q.id]?.[current === 'friends' ? 'friend_dealbreaker' : 'dealbreaker']).length;
+    const why = state.profile.paused
+      ? [h('p', {}, 'Your profile is paused, so there are no new introductions.'), h('button', { type: 'button', onclick: privacyPage }, 'Open privacy settings')]
+      : [h('h3', {}, 'No introductions right now'),
+        h('p', {}, `Nobody currently passes your filters with a score of ${BWM.MIN_SCORE}% or higher. That can change as people join or update their answers.`),
+        h('p', { class: 'mute' }, `You have ${breakers} deal breaker${breakers === 1 ? '' : 's'}. Deal breakers, age range and class years all narrow the pool.`),
+        h('div', { class: 'row center' }, h('button', { type: 'button', class: 'ghost', onclick: () => { quizMode = current; tab = 'quiz'; render(); } }, 'Review my answers'),
+          h('button', { type: 'button', class: 'ghost', onclick: () => { tab = 'profile'; render(); } }, 'Change preferences'))];
+    const mutual = list.filter(m => m.mutual), rest = list.filter(m => !m.mutual);
+    const grid = people => h('div', { class: 'cards' }, people.map(summaryCard));
+    shell(true, false, h('div', { 'data-list': current }, ...heading(),
+      h('p', { class: 'mute' }, `${list.length ? `${list.length} ${list.length === 1 ? 'match' : 'matches'}` : 'No matches'} as of ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}. Worked out from everyone's current answers. `,
+        h('button', { type: 'button', class: 'link', onclick: guard(matches) }, 'Recalculate')),
+      size && h('p', { class: 'mute' }, `About ${size} people are ready to be matched.`),
+      h('p', { class: 'mute' }, 'Meet in a public place the first time and tell a friend where you will be.'),
+      reviewNotice(),
+      state.status.held && h('div', { class: 'notice', role: 'alert' }, `Your profile is hidden while a moderator looks into a report.${cfg.supportEmail ? ` Questions: ${cfg.supportEmail}.` : ''}`),
+      mutual.length > 0 && h('section', {}, h('h3', { class: 'group-title' }, 'You are both interested'), grid(mutual)),
+      rest.length > 0 && h('section', {}, h('h3', { class: 'group-title' }, 'Your introductions'), grid(rest)),
+      !list.length && h('div', { class: 'panel empty stack' }, why)));
+  }
+
+  // Tells people where their own uploads stand.
+  function reviewNotice() {
+    const { review, review_reason: why } = state.status;
+    if (review === 'rejected') return h('div', { class: 'notice', role: 'alert' }, `Your profile was not approved${why ? `: ${why}` : ''}. Change your photos, videos or voice note to send it again.`);
+    if (review === 'pending') return h('div', { class: 'notice' }, 'A moderator is checking your photos. Others will see you once they are approved.');
+    return null;
+  }
+
+  // Marks people who were not in the list last time, remembered on this device only.
+  const fresh_ = new Set();
+  function markNew(list, forMode) {
+    const key = `bwm-seen:${state.email}:${forMode}`;
+    let seen = null;
+    try { seen = JSON.parse(localStorage.getItem(key)); } catch { /* storage unavailable */ }
+    for (const m of list) { if (seen && !seen.includes(m.id)) fresh_.add(forMode + m.id); m.isNew = fresh_.has(forMode + m.id); }
+    try { localStorage.setItem(key, JSON.stringify([...new Set([...(seen || []), ...list.map(m => m.id)])])); } catch { /* storage unavailable */ }
+  }
+
+  function preview() {
+    const p = state.profile;
+    const explanations = Object.entries(state.answers).filter(([, a]) => a.note).map(([qid, a]) => ({ qid, answer: a.answer, note: a.note }));
+    shell(true, true, h('div', { class: 'stack' },
+      h('button', { type: 'button', class: 'ghost', onclick: profileTab }, 'Back to editing'),
+      h('p', { class: 'mute' }, 'This is what a match sees. Your contact info appears only after a mutual like.'),
+      h('article', { class: 'match solo' }, profileView({ ...p, major: p.show_major ? p.major : '', class: BWM.classOf(p), age: BWM.ageOf(p.birthdate), photos: state.photos, media: state.media, explanations }))));
+  }
+
+  function profileTab() {
+    shell(true, true, h('div', { class: 'stack' },
+      reviewNotice(),
+      h('div', { class: 'actions' }, h('h2', {}, 'Your profile'), h('button', { type: 'button', class: 'ghost', onclick: preview }, 'Preview')),
+      h('div', { class: 'panel stack' }, h('h3', {}, 'Photos'), photoPicker(profileTab)),
+      h('div', { class: 'panel' }, mediaPicker(profileTab)),
+      profileForm(async () => toast('Profile saved'), 'Save profile')));
+  }
+
+  const saveSettings = async changes => { const np = { ...state.profile, ...changes }; await api.saveProfile(np); state.profile = np; };
+  const settingsForm = (title, button, onSubmit, ...kids) => h('form', { class: 'panel', onsubmit: guard(async e => { e.preventDefault(); await onSubmit(new FormData(e.target)); }) },
+    group(title, ...kids), h('button', { type: 'submit', class: 'submit' }, button));
+
+  function emailPanel() {
+    const current = state.email || '';
+    const suggested = current.endsWith('@baylor.edu') ? current.replace('@baylor.edu', '@alumni.baylor.edu') : '';
+    const box = h('div', { class: 'panel' });
+    const codeInput = () => h('input', { inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: 10 });
+    const ask = () => {
+      const email = h('input', { type: 'email', required: true, value: suggested });
+      box.replaceChildren(h('form', { onsubmit: guard(async e => {
+        e.preventDefault();
+        const v = email.value.trim().toLowerCase();
+        if (!BWM.isSchoolEmail(v)) throw new Error('Use a @baylor.edu or @alumni.baylor.edu email');
+        if (v === current) throw new Error('That is already your sign-in email');
+        await api.changeEmail(v); confirm_(v);
+      }) }, group('Sign-in email',
+        h('p', { class: 'mute' }, `You sign in with ${current}. Only you can see this.`),
+        h('p', { class: 'mute' }, 'Graduating? Switch to your alumni address while you can still open your student inbox.'),
+        field('new_email', 'New Baylor email', email)),
+        h('button', { type: 'submit', class: 'submit' }, 'Send codes')));
+    };
+    const confirm_ = next => {
+      const fresh = codeInput(), old = codeInput();
+      let newDone = false, oldDone = false;
+      box.replaceChildren(h('form', { onsubmit: guard(async e => {
+        e.preventDefault();
+        if (!fresh.value.trim()) throw new Error('Enter the code sent to your new address');
+        if (!newDone) { await api.confirmEmail(next, fresh.value.trim()); newDone = true; }
+        if (!oldDone && old.value.trim()) { await api.confirmEmail(current, old.value.trim()); oldDone = true; }
+        state.email = (await api.load()).email;
+        if (state.email !== next) throw new Error('Also enter the code sent to your current address');
+        toast('Sign-in email updated'); settingsTab();
+      }) }, group('Check your inbox',
+        h('p', { class: 'mute' }, api.demo ? 'Demo preview: type any 6 digits.' : 'Enter the code from each inbox that received one.'),
+        field('code_new', `Code sent to ${next}`, fresh), field('code_old', `Code sent to ${current}`, old)),
+        h('div', { class: 'actions' }, h('button', { type: 'submit' }, 'Confirm'), h('button', { type: 'button', class: 'link', onclick: ask }, 'Cancel'))));
+    };
+    ask();
+    return box;
+  }
+
+  const page_ = (title, ...nodes) => shell(true, true, h('div', { class: 'stack' },
+    h('button', { type: 'button', class: 'link back', onclick: () => settingsTab() }, 'Back to settings'), h('h2', {}, title), ...nodes));
+  const item = (title, value, onclick) => h('button', { type: 'button', class: 'item', onclick },
+    h('span', {}, h('strong', {}, title), value && h('span', { class: 'mute block' }, value)), h('span', { class: 'chev', 'aria-hidden': 'true' }));
+  const list = (title, ...items) => h('section', {}, h('h3', { class: 'group-title' }, title), h('div', { class: 'list' }, ...items));
+  const toProfile = () => { tab = 'profile'; render(); };
+
+  function settingsTab() {
+    const p = state.profile;
+    const school = p.status === 'undergrad' ? CLASS_NAMES[BWM.classOf(p)] : CLASS_NAMES[p.status];
+    const contacts = [['instagram', 'Instagram'], ['snapchat', 'Snapchat'], ['phone', 'Phone']].filter(([k]) => p[k]).map(x => x[1]).join(', ');
+    shell(true, true, h('div', { class: 'stack' }, h('h2', {}, 'Settings'),
+      list('Account',
+        item('Sign-in email', state.email, () => page_('Sign-in email', emailPanel())),
+        item('School and graduation', `${school}, ${p.grad_year}`, schoolPage),
+        item('Contact info', contacts, contactPage),
+        item('Download my data', 'A copy of what you have entered', guard(download))),
+      list('Matching',
+        item('Match me for', { date: 'Romance', friends: 'Friends', both: 'Romance and friends' }[lookingValue(p.modes)], toProfile),
+        item('Match preferences', 'Gender, class years and age', toProfile),
+        item('Quiz and deal breakers', 'Review or change your answers', () => { tab = 'quiz'; render(); })),
+      list('Privacy and safety',
+        item('Privacy', p.paused ? 'Profile paused' : 'Profile visible to eligible matches', privacyPage),
+        item('Set aside and blocked', 'Restore or unblock people', guard(hiddenPage)),
+        item('Safety tips', 'Before you meet', () => policyPage('safety'))),
+      state.status.admin && list('Owner', item('Dashboard', 'Sign-ups, activity, reports and storage', guard(dashboardPage))),
+      state.status.moderator && list('Moderation', item('Approve profiles', 'Check new photos before anyone sees them', guard(approvalPage)),
+        item('Reports', 'Review reported profiles', () => moderationPage(true))),
+      list('About',
+        item('Community guidelines', 'What we expect from everyone', () => policyPage('guidelines')),
+        item('Terms of use', '', () => policyPage('terms')),
+        item('Privacy notice', 'What is stored and who sees it', () => policyPage('privacy')),
+        item('Help', 'Contact and common questions', helpPage)),
+      h('div', { class: 'list' },
+        h('button', { type: 'button', class: 'item', onclick: signOut }, h('strong', {}, 'Sign out')),
+        h('button', { type: 'button', class: 'item danger', onclick: guard(async () => {
+          if (!await ask({ title: 'Delete your account?', text: 'This permanently removes your profile, photos, videos, answers and matches. It cannot be undone.', yes: 'Delete my account' })) return;
+          await api.deleteAccount(); toast('Account deleted'); await refresh();
+        }) }, h('strong', {}, 'Delete account'))),
+      api.demo && h('button', { type: 'button', class: 'link', onclick: graduationCheck }, 'Demo only: preview the graduation check')));
+  }
+
+  function schoolPage() {
+    page_('School and graduation', settingsForm('Your status', 'Save school details', async d => {
+      const changes = readSchool(d); checkSchool({ ...state.profile, ...changes }); await saveSettings(changes); toast('School details saved');
+    }, schoolFields(state.profile)));
+  }
+  function contactPage() {
+    page_('Contact info', settingsForm('How matches reach you', 'Save contact details',
+      async d => { await saveSettings(readContact(d)); toast('Contact details saved'); }, contactFields(state.profile)));
+  }
+  function privacyPage() {
+    const p = state.profile;
+    const toggle = (key, title, detail) => h('label', { class: 'item toggle' },
+      h('span', {}, h('strong', {}, title), h('span', { class: 'mute block' }, detail)),
+      h('input', { type: 'checkbox', role: 'switch', checked: !!p[key], onchange: async e => {
+        const box = e.target; box.disabled = true;
+        try { await saveSettings({ [key]: box.checked }); toast('Saved'); }
+        catch (err) { box.checked = !box.checked; toast(err.message); }
+        box.disabled = false;
+      } }));
+    page_('Privacy', h('div', { class: 'list' },
+      toggle('paused', 'Pause my profile', 'Hides you from new matches. Existing mutual matches stay.'),
+      toggle('show_major', 'Show my major', 'Off by default, because it can make you easier to identify.')),
+      h('p', { class: 'mute' }, 'Your last name and email are never shown to other users. Contact info appears only when you are both interested.'));
+  }
+  async function hiddenPage() {
+    const data = await api.hidden();
+    const rows = (people, label, action, empty) => people.length
+      ? h('div', { class: 'list' }, people.map(x => h('div', { class: 'item' },
+          h('span', {}, h('strong', {}, x.name), x.mode && h('span', { class: 'mute block' }, x.mode === 'friends' ? 'Friend matches' : 'Romantic matches')),
+          h('button', { type: 'button', class: 'ghost small', onclick: guard(async () => { await action(x.id); toast('Done'); await hiddenPage(); }) }, label))))
+      : h('p', { class: 'panel mute' }, empty);
+    page_('Set aside and blocked',
+      h('h3', { class: 'group-title' }, 'Set aside'), rows(data.passed, 'Restore', id => api.restore(id), 'People you mark "Not for me" appear here.'),
+      h('h3', { class: 'group-title' }, 'Blocked'), rows(data.blocked, 'Unblock', id => api.unblock(id), 'You have not blocked anyone.'));
+  }
+  const article = (title, sections) => page_(title, sections_(sections));
+  const policyPage = key => article(...PAGES[key]);
+
+  async function download() {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(await api.exportData(), null, 2)], { type: 'application/json' }));
+    const a = h('a', { href: url, download: 'bear-with-me-data.json' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast('Your data was saved to your downloads');
+  }
+
+  async function approvalPage() {
+    const rows = await api.modReviews();
+    const decide = async (r, approve, reason) => { await api.review(r.id, approve, r.submitted_at, reason); toast(approve ? 'Approved' : 'Sent back'); await approvalPage(); };
+    const card = r => h('article', { class: 'panel stack report' },
+      h('h3', {}, `${r.name}, ${r.age}`),
+      h('div', { class: 'strip' }, r.photos.filter(Boolean).map((src, i) => h('img', { src, alt: `Photo ${i + 1} waiting for approval` }))),
+      [0, 1, 2].map(i => r.media['video' + i]).filter(Boolean).map(src => h('video', { class: 'clip', src, controls: true, preload: 'metadata' })),
+      r.media.voice && h('audio', { src: r.media.voice, controls: true, preload: 'none' }),
+      [r.bio, r.note, ...r.explanations].filter(Boolean).map(t => h('p', { class: 'text' }, t)),
+      h('div', { class: 'row' },
+        h('button', { type: 'button', class: 'small', onclick: guard(() => decide(r, true)) }, 'Approve'),
+        h('button', { type: 'button', class: 'ghost small', onclick: guard(async () => {
+          const reason = h('textarea', { rows: 3, maxlength: 300, 'aria-label': 'What needs to change', placeholder: 'For example: the first photo does not show your face' });
+          if (!await ask({ title: `Send ${r.name}'s profile back?`, text: 'They will see your note and can upload something else.', yes: 'Send back', body: reason })) return;
+          await decide(r, false, reason.value);
+        }) }, 'Send back')));
+    page_('Approve profiles',
+      h('p', { class: 'mute' }, 'Play every video and voice note before approving. To ban someone, send their profile back here and ask an owner to add their email to the banned list.'),
+      rows.length ? h('div', { class: 'stack' }, rows.map(card)) : h('p', { class: 'panel mute' }, 'Nothing is waiting.'));
+  }
+
+  const size_ = b => b >= 1e9 ? `${(b / 1e9).toFixed(2)} GB` : b >= 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.round(b / 1e3)} KB`;
+  const shortDay = d => new Date(d + 'T00:00:00').toLocaleDateString([], { month: 'short', day: 'numeric' });
+  const tiles = items => h('div', { class: 'tiles' }, items.map(([label, value, note]) =>
+    h('div', { class: 'tile' }, h('span', { class: 'mute' }, label), h('strong', {}, value.toLocaleString()), note && h('span', { class: 'mute' }, note))));
+
+  // One series per chart, so the title names it and no legend is needed.
+  function barChart(title, daily, key) {
+    const max = Math.max(1, ...daily.map(d => d[key]));
+    const total = daily.reduce((n, d) => n + d[key], 0);
+    const readout = h('p', { class: 'mute', role: 'status' });
+    const latest = daily[daily.length - 1];
+    const say = d => { readout.textContent = `${shortDay(d.day)}: ${d[key]}`; };
+    say(latest);
+    return h('div', { class: 'panel chart' }, h('h3', {}, title), readout,
+      h('div', { class: 'plot' }, h('span', { class: 'peak mute' }, String(max)),
+        h('div', { class: 'bars', role: 'img', 'aria-label': `${title}: ${total} over ${daily.length} days, highest ${max}. Full numbers are in the table below.`, onpointerleave: () => say(latest) },
+          daily.map(d => { const i = h('i'); i.style.height = `${100 * d[key] / max}%`;
+            return h('span', { onpointerenter: () => say(d), onclick: () => say(d) }, i); }))),
+      h('div', { class: 'axis mute' }, h('span', {}, shortDay(daily[0].day)), h('span', {}, shortDay(latest.day))));
+  }
+
+  function meter(label, used, limit) {
+    const bar = h('i'); bar.style.width = `${Math.min(100, 100 * used / limit)}%`;
+    const pct = Math.round(100 * used / limit);
+    return h('div', {}, h('div', { class: 'calc-row' }, h('span', {}, label), h('strong', {}, `${size_(used)} of ${size_(limit)} (${pct}%)`)),
+      h('div', { class: 'progress' }, bar), pct >= 80 && h('p', { class: 'warn' }, 'Nearly full. Upgrade your plan or remove files soon.'));
+  }
+
+  function downloadCsv(daily) {
+    const keys = ['day', 'signups', 'deleted', 'active', 'matches', 'reports'];
+    const url = URL.createObjectURL(new Blob([[keys.join(','), ...daily.map(d => keys.map(k => d[k]).join(','))].join('\n')], { type: 'text/csv' }));
+    const a = h('a', { href: url, download: 'bear-with-me-daily.csv' });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+  }
+
+  async function dashboardPage() {
+    const s = await api.stats();
+    const row = (label, value) => h('div', { class: 'calc-row' }, h('span', {}, label), h('strong', {}, String(value)));
+    const head = ['Day', 'New', 'Deleted', 'Active', 'Matches', 'Reports'];
+    shell(true, false, h('div', { class: 'stack' },
+      h('button', { type: 'button', class: 'link back', onclick: () => settingsTab() }, 'Back to settings'),
+      h('div', { class: 'actions' }, h('h2', {}, 'Dashboard'), h('button', { type: 'button', class: 'ghost small', onclick: guard(dashboardPage) }, 'Refresh')),
+      api.demo && h('p', { class: 'notice' }, 'These numbers are made up for the preview.'),
+      tiles([['Accounts now', s.accounts, `${s.unverified} never verified`], ['Ever signed up', s.signups_ever], ['Deleted accounts', s.deleted_ever],
+        ['Active today', s.active_today], ['Active in 7 days', s.active_7], ['Active in 30 days', s.active_30],
+        ['Ready for romance', s.ready_date], ['Ready for friends', s.ready_friends], ['Mutual matches made', s.matches_ever]]),
+      h('div', { class: 'charts' }, barChart('New accounts per day', s.daily, 'signups'), barChart('Active people per day', s.daily, 'active')),
+      h('div', { class: 'charts' },
+        h('div', { class: 'panel' }, h('h3', {}, 'Reports and safety'), row('Open reports', s.reports_open), row('All reports', s.reports_total),
+          Object.entries(s.reports_by_category).map(([k, n]) => row(CATEGORY_NAMES[k], n)), row('Hidden profiles', s.held), row('Banned', s.banned), row('Paused by the user', s.paused)),
+        h('div', { class: 'panel stack' }, h('h3', {}, 'Storage'),
+          meter('Photos, videos and voice notes', s.photo_bytes + s.media_bytes, (cfg.fileLimitGB || 1) * 1e9),
+          meter('Database', s.database_bytes, (cfg.databaseLimitGB || 0.5) * 1e9),
+          h('p', { class: 'mute' }, `${s.files} files. Photos ${size_(s.photo_bytes)}, videos and voice ${size_(s.media_bytes)}. ${s.profiles} profiles.`))),
+      h('details', { class: 'panel' }, h('summary', {}, 'Daily report for the last 30 days'),
+        h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, head.map(t => h('th', {}, t)))),
+          h('tbody', {}, [...s.daily].reverse().map(d => h('tr', {}, [shortDay(d.day), d.signups, d.deleted, d.active, d.matches, d.reports].map(v => h('td', {}, String(v)))))))),
+        h('button', { type: 'button', class: 'ghost small', onclick: () => downloadCsv(s.daily) }, 'Download as spreadsheet (CSV)'))));
+  }
+
+  const CATEGORY_NAMES = { harassment: 'Harassment or threats', fake: 'Fake profile', inappropriate: 'Inappropriate content', underage: 'May be under 18', safety: 'Safety concern', other: 'Something else' };
+  async function moderationPage(open) {
+    const rows = await api.modQueue(open);
+    const act = (r, action, label, text) => h('button', { type: 'button', class: action === 'ban' ? 'small' : 'ghost small', onclick: guard(async () => {
+      if (text && !await ask({ title: `${label}: ${r.name}?`, text, yes: label })) return;
+      await api.modAction(r.id, action); toast('Done'); await moderationPage(open);
+    }) }, label);
+    const card = r => h('article', { class: 'panel stack report' },
+      h('div', { class: 'actions' }, h('h3', {}, r.name), h('span', { class: 'badge' + (r.urgent ? ' urgent' : '') }, CATEGORY_NAMES[r.category])),
+      h('p', { class: 'mute' }, `Reported ${new Date(r.created_at).toLocaleDateString()}. ${r.reporters} ${r.reporters === 1 ? 'person has' : 'people have'} reported this account.${open ? '' : ` Outcome: ${r.status}.`}`),
+      r.details && h('p', { class: 'quote text' }, r.details),
+      h('div', { class: 'strip' }, r.photos.filter(Boolean).map((src, i) => h('img', { src, alt: `Reported photo ${i + 1}` }))),
+      [0, 1, 2].map(i => r.media['video' + i]).filter(Boolean).map(src => h('video', { class: 'clip', src, controls: true, preload: 'none' })),
+      r.media.voice && h('audio', { src: r.media.voice, controls: true, preload: 'none' }),
+      [r.bio, r.note, ...r.explanations].filter(Boolean).map(t => h('p', { class: 'text' }, t)),
+      h('div', { class: 'row' }, open
+        ? [act(r, 'dismiss', 'Dismiss'), act(r, 'hold', 'Hide profile', 'They disappear from everyone until restored.'), act(r, 'ban', 'Ban', 'This removes their access and blocks signing up again.')]
+        : (r.status === 'held' || r.status === 'banned') && act(r, 'restore', 'Restore', 'Their access and profile come back.')));
+    page_('Reports',
+      h('div', { class: 'modes' }, [[true, 'Open'], [false, 'Resolved']].map(([v, t]) =>
+        h('button', { type: 'button', 'aria-pressed': String(v === open), onclick: guard(() => moderationPage(v)) }, t))),
+      rows.length ? h('div', { class: 'stack' }, rows.map(card)) : h('p', { class: 'panel mute' }, open ? 'No open reports.' : 'Nothing resolved yet.'));
+  }
+  const helpPage = () => {
+    const support = window.BWM_CONFIG?.supportEmail;
+    article('Help', [
+      ['Why do I have no matches?', `Matches need 3 photos and ${MIN_ANSWERS} answers in that quiz. Strict deal breakers, age or class preferences also narrow the list.`],
+      ['How is the score worked out?', 'For each of you, we take the share of your preferences the other meets, weighted: a little counts 1, a lot 3, hugely 8. The score is the square root of the two multiplied together, minus 1 divided by the number of answers you share.'],
+      ['Why did a match disappear?', `Lists are recalculated from current answers. Someone leaves if a score drops below ${BWM.MIN_SCORE}%, a deal breaker or preference no longer fits, or they pause or leave. Mutual matches stay until one of you withdraws.`],
+      ['Contact us', support ? `Email ${support}.` : 'A contact address has not been added yet.']]);
+  };
+
+  // Shown when a student's graduation month has passed. They stay hidden from matching until they answer.
+  function graduationCheck() {
+    const box = h('div', { class: 'panel stack' });
+    const p = state.profile;
+    const dates = (title, status, done) => {
+      const year = new Date().getFullYear();
+      box.replaceChildren(h('form', { class: 'stack', onsubmit: guard(async e => {
+        e.preventDefault();
+        const d = new FormData(e.target);
+        const changes = { status, grad_month: +d.get('grad_month'), grad_year: +d.get('grad_year') };
+        checkSchool(changes); await saveSettings(changes); done();
+      }) }, h('h2', {}, title),
+        h('div', { class: 'grid2' }, field('grad_month', 'Month', select(MONTHS)),
+          field('grad_year', 'Year', select(Array.from({ length: 8 }, (_, i) => [year + i, String(year + i)])))),
+        h('div', { class: 'actions' }, h('button', { type: 'submit' }, 'Save'), h('button', { type: 'button', class: 'link', onclick: ask }, 'Back'))));
+    };
+    const toMatches = msg => () => { toast(msg); tab = unlocked() ? 'matches' : 'quiz'; render(); };
+    const choice = (label, fn) => h('button', { type: 'button', class: 'ghost wide', onclick: fn }, label);
+    const ask = () => box.replaceChildren(h('h2', {}, `Have you graduated, ${p.first_name}?`),
+      h('p', { class: 'mute' }, 'Your graduation date has arrived. You are hidden from new matches until you answer.'),
+      choice('Yes, I am an alum now', guard(async () => {
+        const past = !BWM.gradOverdue(p);
+        await saveSettings({ status: 'alumni', ...(past ? { grad_month: 5, grad_year: new Date().getFullYear() - 1 } : {}) });
+        tab = 'settings'; settingsTab(); toast('You are now listed as an alum. Update your sign-in email below.');
+      })),
+      choice('Yes, and I am starting grad school at Baylor', () => dates('When will you finish grad school?', 'grad', toMatches('Updated to grad student'))),
+      choice('Not yet', () => dates('When do you expect to graduate?', p.status === 'grad' ? 'grad' : 'undergrad', toMatches('Graduation date updated'))));
+    ask();
+    shell(false, true, box);
+  }
+
+  // Coming back to the app recalculates, so new people and changed answers show up.
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && tab === 'matches' && root.querySelector('[data-list]')) guard(matches)();
+  });
+  window.addEventListener('beforeunload', e => { if ((dirty || saving || formDirty) && !api.demo) e.preventDefault(); });
+
+  // If the server cannot be reached at startup, say so and offer to try again.
+  async function start() {
+    try {
+      if (!api) { api = await BWM.connect(); api.onSignedOut(() => { if (state) { state = null; dirty = false; toast('You have been signed out'); signIn(); } }); }
+      await refresh();
+    } catch (e) {
+      show(h('main', { class: 'wrap narrow' }, h('div', { class: 'panel stack failed' }, brand(), h('h2', {}, 'We could not load the app'),
+        h('p', {}, friendly_(e)),
+        h('button', { type: 'button', onclick: guard(start) }, 'Try again'),
+        api && h('button', { type: 'button', class: 'link', onclick: guard(async () => { await api.signOut(); await start(); }) }, 'Sign out'))));
+    }
+  }
+  await start();
+})();
+</script>
+</body>
+</html>
