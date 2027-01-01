@@ -1318,7 +1318,7 @@ window.BWM_PAGES = function (cfg) {
       }) },
         h('div', {}, h('label', { for: 'email' }, 'Your Baylor email'), email),
         h('button', { type: 'submit', class: 'wide' }, 'Email me a code'),
-        api.demo && h('button', { type: 'button', class: 'link wide', onclick: guard(async () => { await api.sample(); tab = 'matches'; await refresh(); }) }, 'Skip setup and preview sample matches'),
+        api.demo && h('button', { type: 'button', class: 'link wide', onclick: guard(async () => { await api.sample(); tab = 'matches'; await refresh(); }) }, 'Preview the app, including the owner dashboard'),
         h('p', { class: 'mute' }, 'For students and alumni with a @baylor.edu or @alumni.baylor.edu address.'))]),
       h('section', { class: 'band wrap' }, h('h2', {}, 'How it works'),
         h('ol', { class: 'steps' },
