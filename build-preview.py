@@ -7,5 +7,6 @@ html = html.replace('<script src="config.js"></script>', '<script>window.BWM_CON
 import re
 html = re.sub(r'<link rel="(icon|apple-touch-icon|manifest)"[^>]*>\n', '', html)
 for f in ['questions.js','legal.js','api.js','media.js','app.js']:
-    html = html.replace(f'<script src="{f}"></script>', '<script>\n'+(d/f).read_text()+'</script>')
+    html = re.sub(rf'<script src="{re.escape(f)}(?:\?[^"]*)?"></script>',
+                  lambda m, content=(d/f).read_text(): '<script>\n'+content+'</script>', html)
 (d/'preview.html').write_text(html)

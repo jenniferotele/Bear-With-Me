@@ -1,4 +1,4 @@
-const CACHE = 'bear-with-me-v3';
+const CACHE = 'bear-with-me-v4';
 const SHELL = [
   './',
   './index.html',
