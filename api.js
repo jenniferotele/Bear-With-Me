@@ -8,7 +8,7 @@
     return a; };
 
   const MIN_SCORE = 60;
-  const TERMS_VERSION = '2027-01'; // keep in step with terms_version() in schema.sql
+  const TERMS_VERSION = '2027-02'; // keep in step with terms_version() in schema.sql
   const CLASSES = ['freshman', 'sophomore', 'junior', 'senior', 'grad', 'alumni'];
   // Same rules as the database: the school year rolls over on August 1.
   const schoolYear = (d = new Date()) => d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0);

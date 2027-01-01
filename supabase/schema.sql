@@ -182,7 +182,7 @@ create policy "own notification outbox" on public.notification_outbox
 insert into storage.buckets (id, name, public) values ('photos','photos',false), ('media','media',false)
 on conflict (id) do nothing;
 
-create or replace function public.terms_version() returns text language sql stable as $$ select '2027-01'::text $$;
+create or replace function public.terms_version() returns text language sql stable as $$ select '2027-02'::text $$;
 
 create or replace function public.is_moderator() returns boolean language sql security definer stable
 set search_path = public, auth as $$ select exists (select 1 from public.moderators where user_id = auth.uid()) $$;

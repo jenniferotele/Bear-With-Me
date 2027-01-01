@@ -595,7 +595,7 @@ window.BWM_PAGES = function (cfg) {
   const contact = cfg.supportEmail ? `Email ${cfg.supportEmail}.` : 'A contact address has not been added yet.';
   return {
     terms: ['Terms of use', [
-      ['Who runs this', 'Bear With Me was created and is run by a Baylor student. It is not an official Baylor University service, and Baylor does not endorse or operate it.'],
+      ['Who runs this', 'Bear With Me is built by a student for Baylor students & alumni. It is not an official Baylor University service, and Baylor does not endorse or operate it.'],
       ['Who can join', 'You must be 18 or older and control a @baylor.edu or @alumni.baylor.edu email address. One account per person.'],
       ['What you agree to', 'Use your own recent photos and honest answers. Follow the community guidelines. Do not use the app to sell anything, collect information about people, or contact anyone who has not shown interest in you.'],
       ['Your content', 'You keep ownership of what you upload. You allow us to store it and show it to other members as the app describes, until you delete it.'],
@@ -640,7 +640,7 @@ window.BWM_PAGES = function (cfg) {
     return a; };
 
   const MIN_SCORE = 60;
-  const TERMS_VERSION = '2027-01'; // keep in step with terms_version() in schema.sql
+  const TERMS_VERSION = '2027-02'; // keep in step with terms_version() in schema.sql
   const CLASSES = ['freshman', 'sophomore', 'junior', 'senior', 'grad', 'alumni'];
   // Same rules as the database: the school year rolls over on August 1.
   const schoolYear = (d = new Date()) => d.getFullYear() + (d.getMonth() >= 7 ? 1 : 0);
@@ -1251,7 +1251,7 @@ window.BWM_PAGES = function (cfg) {
   }
   const banner = () => api.demo && h('div', { class: 'demo' }, 'Demo preview. People are made up; changes stay in this browser and nothing is sent.');
   const footer = () => h('footer', { class: 'mute' },
-    h('p', {}, 'A student-created matchmaking app. A Baylor email is required to join. Not an official Baylor University app.'),
+    h('p', {}, 'Built by a student for Baylor students & alumni. A Baylor email is required to join. Not an official Baylor University app.'),
     h('p', { class: 'links' }, ['terms', 'privacy', 'safety', 'guidelines'].map(k =>
       h('button', { type: 'button', class: 'link', onclick: () => readPage(k) }, PAGES[k][0]))));
   const sections_ = list_ => h('div', { class: 'panel stack prose' }, list_.map(([heading, body]) => h('div', {}, h('h3', {}, heading), h('p', {}, body))));
@@ -1267,7 +1267,7 @@ window.BWM_PAGES = function (cfg) {
   const show = (...nodes) => { Media.closeStudio(); formDirty = false; root.replaceChildren(...nodes.flat().filter(Boolean)); window.scrollTo(0, 0); };
   // Signed-in layout: top bar, page content, footer.
   const shell = (tabs, narrow, ...nodes) => show(banner(),
-    h('header', { class: 'bar' }, h('div', { class: 'wrap' }, brand(), tabs ? nav() : h('span', { class: 'tag' }, 'Student-created'))),
+    h('header', { class: 'bar' }, h('div', { class: 'wrap' }, brand(), tabs ? nav() : h('span', { class: 'tag' }, 'Built by a student for Baylor students & alumni'))),
     h('main', { class: 'wrap' + (narrow ? ' narrow' : '') }, ...nodes), footer());
   const stepper = step => h('ol', { class: 'stepper' }, ['Profile', '3 photos', `Quiz: ${MIN_ANSWERS} answers minimum each`].map((t, i) =>
     h('li', { class: i < step ? 'done' : i === step ? 'on' : '' }, t)));
@@ -1296,7 +1296,7 @@ window.BWM_PAGES = function (cfg) {
   }
 
   const hero = panel => h('div', { class: 'hero' }, h('div', { class: 'wrap' },
-    h('div', { class: 'top' }, brand(), h('span', { class: 'tag' }, 'Student-created')),
+    h('div', { class: 'top' }, brand(), h('span', { class: 'tag' }, 'Built by a student for Baylor students & alumni')),
     h('div', { class: 'split' }, h('div', {}, panel),
       h('div', { class: 'arches', 'aria-hidden': 'true' }, h('i'), h('i'),
         h('div', { class: 'bubble a' }, h('b', {}, 'Ideal Friday night?'), 'Small group hangout'),

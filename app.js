@@ -48,7 +48,7 @@
   }
   const banner = () => api.demo && h('div', { class: 'demo' }, 'Demo preview. People are made up; changes stay in this browser and nothing is sent.');
   const footer = () => h('footer', { class: 'mute' },
-    h('p', {}, 'A student-created matchmaking app. A Baylor email is required to join. Not an official Baylor University app.'),
+    h('p', {}, 'Built by a student for Baylor students & alumni. A Baylor email is required to join. Not an official Baylor University app.'),
     h('p', { class: 'links' }, ['terms', 'privacy', 'safety', 'guidelines'].map(k =>
       h('button', { type: 'button', class: 'link', onclick: () => readPage(k) }, PAGES[k][0]))));
   const sections_ = list_ => h('div', { class: 'panel stack prose' }, list_.map(([heading, body]) => h('div', {}, h('h3', {}, heading), h('p', {}, body))));
@@ -64,7 +64,7 @@
   const show = (...nodes) => { Media.closeStudio(); formDirty = false; root.replaceChildren(...nodes.flat().filter(Boolean)); window.scrollTo(0, 0); };
   // Signed-in layout: top bar, page content, footer.
   const shell = (tabs, narrow, ...nodes) => show(banner(),
-    h('header', { class: 'bar' }, h('div', { class: 'wrap' }, brand(), tabs ? nav() : h('span', { class: 'tag' }, 'Student-created'))),
+    h('header', { class: 'bar' }, h('div', { class: 'wrap' }, brand(), tabs ? nav() : h('span', { class: 'tag' }, 'Built by a student for Baylor students & alumni'))),
     h('main', { class: 'wrap' + (narrow ? ' narrow' : '') }, ...nodes), footer());
   const stepper = step => h('ol', { class: 'stepper' }, ['Profile', '3 photos', `Quiz: ${MIN_ANSWERS} answers minimum each`].map((t, i) =>
     h('li', { class: i < step ? 'done' : i === step ? 'on' : '' }, t)));
@@ -93,7 +93,7 @@
   }
 
   const hero = panel => h('div', { class: 'hero' }, h('div', { class: 'wrap' },
-    h('div', { class: 'top' }, brand(), h('span', { class: 'tag' }, 'Student-created')),
+    h('div', { class: 'top' }, brand(), h('span', { class: 'tag' }, 'Built by a student for Baylor students & alumni')),
     h('div', { class: 'split' }, h('div', {}, panel),
       h('div', { class: 'arches', 'aria-hidden': 'true' }, h('i'), h('i'),
         h('div', { class: 'bubble a' }, h('b', {}, 'Ideal Friday night?'), 'Small group hangout'),
